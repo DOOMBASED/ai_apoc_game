@@ -50,6 +50,7 @@
 - Keep your thinking short. Do not re-decide which mode you are in.
 - In Plan mode use read-only commands only: cat, grep, head, tail, ls and sed -n. Never use sed -i, tee, mv, rm, or a redirect into the project.
 - In Plan mode write the plan only: the files to change, the steps and the checks. Changes run after the user switches to Act mode. Stop when the plan is written.
+- In a plan, describe edits in words; never write old and new code lines.
 - If you lose track of the task, stop and ask the user to start a new task.
 - If an approach needs a long deliberation, try the simplest one.
 - If a fix fails twice, stop and report the exact error.
