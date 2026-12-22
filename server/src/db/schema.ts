@@ -52,3 +52,10 @@ export const encounterLog = pgTable(
   },
   (t) => [primaryKey({ columns: [t.playerId, t.encounterId] })],
 );
+
+// One active fight per player. The primary key enforces that.
+export const fights = pgTable("fights", {
+  playerId: integer("player_id").primaryKey().references(() => players.id),
+  enemyId: text("enemy_id").notNull(),
+  enemyHp: integer("enemy_hp").notNull(),
+});

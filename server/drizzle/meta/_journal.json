@@ -15,6 +15,13 @@
       "when": 1797978579733,
       "tag": "0001_large_sebastian_shaw",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1797980203498,
+      "tag": "0002_strange_wolfsbane",
+      "breakpoints": true
     }
   ]
 }
