@@ -1,8 +1,8 @@
 import { TRPCError } from "@trpc/server";
 import { eq } from "drizzle-orm";
-import { getLocation } from "../../../shared/src/index";
+import { getEncounter, getLocation, getEnemy } from "../../../shared/src/index";
 import type { Tx } from "../db/client";
-import { activeActions, players } from "../db/schema";
+import { activeActions, fights, players } from "../db/schema";
 import { addXp } from "./grants";
 
 export type ActiveRow = typeof activeActions.$inferSelect;
@@ -23,11 +23,17 @@ export async function finishLeg(tx: Tx, playerId: number, active: ActiveRow) {
   const leg = trip?.legs[trip.leg];
   if (!trip || !leg || !active.targetId || trip.pending) throw new TRPCError({ code: "INTERNAL_SERVER_ERROR" });
   if (leg.encounterId) {
+    const encounter = getEncounter(leg.encounterId);
+    const enemyId = encounter?.kind === "ambush" ? encounter.enemyId : undefined;
+    const enemy = enemyId ? getEnemy(enemyId) : undefined;
+    if (enemyId && enemy) {
+      await tx.insert(fights).values({ playerId, enemyId, enemyHp: enemy.hp }).onConflictDoNothing();
+    }
     await tx
       .update(activeActions)
       .set({ trip: { ...trip, pending: leg.encounterId } })
       .where(eq(activeActions.playerId, playerId));
-    return { done: "encounter" as const };
+    return enemy ? { done: "fight" as const } : { done: "encounter" as const };
   }
   await arrive(tx, playerId, active.targetId);
   return { done: "travel" as const };

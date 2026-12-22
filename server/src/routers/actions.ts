@@ -114,7 +114,7 @@ export const actionProcedures = {
           wayfindingLevel: await skillLevel(tx, playerId, "wayfinding"),
           perception: player.attributes.perception ?? 10,
           seen: new Set(seenRows.map((r) => r.encounterId)),
-          allowAmbush: false,
+          allowAmbush: true,
           chanceScale: encounterScale(),
         });
         const first = legs[0];

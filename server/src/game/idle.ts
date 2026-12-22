@@ -67,6 +67,8 @@ async function settleTravel(tx: Tx, active: ActiveRow, now: number, report: Idle
   if (result.done === "travel") {
     report.event = "arrived";
     report.placeId = active.targetId;
+  } else if (result.done === "fight") {
+    report.event = "fight";
   } else {
     report.event = "encounter";
   }
