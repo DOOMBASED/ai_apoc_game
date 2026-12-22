@@ -1,0 +1,1 @@
+ALTER TABLE "players" ADD COLUMN "hp" integer DEFAULT 20 NOT NULL;

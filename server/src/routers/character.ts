@@ -2,7 +2,7 @@ import { randomUUID } from "node:crypto";
 import { TRPCError } from "@trpc/server";
 import { eq } from "drizzle-orm";
 import { z } from "zod";
-import { START_LOCATION, STARTER_ITEMS, levelForXp, validatePointBuy } from "../../../shared/src/index";
+import { START_LOCATION, STARTER_ITEMS, levelForXp, maxHp, validatePointBuy } from "../../../shared/src/index";
 import { db } from "../db/client";
 import { activeActions, inventory, players, skills } from "../db/schema";
 import { addItem } from "../game/grants";
@@ -24,7 +24,7 @@ export const characterProcedures = {
       await db.transaction(async (tx) => {
         const rows = await tx
           .insert(players)
-          .values({ name: input.name, token, locationId: START_LOCATION, attributes: input.attributes })
+          .values({ name: input.name, token, locationId: START_LOCATION, attributes: input.attributes, hp: maxHp(1, input.attributes.resilience ?? 10) })
           .onConflictDoNothing()
           .returning({ id: players.id });
         const row = rows[0];
@@ -52,6 +52,8 @@ export const characterProcedures = {
       report,
       locationId: player.locationId,
       attributes: player.attributes,
+      hp: player.hp,
+      maxHp: maxHp(levelForXp(skillRows.find((s) => s.skill === "health")?.xp ?? 0), player.attributes.resilience ?? 10),
       skills: skillRows.map((s) => ({ skill: s.skill, xp: s.xp, level: levelForXp(s.xp) })),
       inventory: items.filter((i) => i.qty > 0).map((i) => ({ itemId: i.itemId, qty: i.qty })),
       active: active

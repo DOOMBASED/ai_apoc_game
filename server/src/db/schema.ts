@@ -7,6 +7,7 @@ export const players = pgTable("players", {
   token: text("token").notNull().unique(),
   locationId: text("location_id").notNull(),
   attributes: jsonb("attributes").$type<Record<string, number>>().notNull(),
+  hp: integer("hp").notNull().default(20),
   // When the server last settled this player. The offline limit counts from here.
   lastSeenAt: bigint("last_seen_at", { mode: "number" }).notNull().default(0),
 });
