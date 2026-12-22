@@ -3,7 +3,7 @@ import { db } from "../db/client";
 import { settleIdle } from "../game/idle";
 import { loadFight, saveFight } from "../game/fightstate";
 import { nextFight } from "../game/fight";
-import { settleWin, settleLoss } from "../game/settle";
+import { settleWin, settleLoss, settleFlee } from "../game/settle";
 import { z } from "zod";
 import { TRPCError } from "@trpc/server";
 import { getItem, healAmount } from "../../../shared/src/index";
@@ -22,6 +22,19 @@ export const combatProcedures = {
       const result = nextFight(fight.input, { type: "attack" }, newRolls());
       await saveFight(tx, playerId, { playerHp: result.playerHp, enemyHp: result.enemyHp });
       if (result.outcome === "won") await settleWin(tx, playerId, fight.enemyId);
+      else if (result.outcome === "lost") await settleLoss(tx, playerId);
+      return result;
+    });
+  }),
+
+  flee: authedProcedure.mutation(async ({ ctx }) => {
+    const playerId = ctx.player.id;
+    return db.transaction(async (tx) => {
+      await settleIdle(tx, playerId, Date.now());
+      const fight = await loadFight(tx, playerId);
+      const result = nextFight(fight.input, { type: "flee" }, newRolls());
+      await saveFight(tx, playerId, { playerHp: result.playerHp, enemyHp: result.enemyHp });
+      if (result.outcome === "fled") await settleFlee(tx, playerId);
       else if (result.outcome === "lost") await settleLoss(tx, playerId);
       return result;
     });
