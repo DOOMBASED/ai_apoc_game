@@ -1,0 +1,128 @@
+import type { TextEntry } from "./types";
+import type { AttributeId } from "./content/attributes";
+import type { SkillId } from "./content/skills";
+import type { ItemId } from "./content/items";
+import type { ActionId } from "./content/actions";
+import type { LocationId } from "./content/locations";
+import type { EnemyId } from "./content/enemies";
+import type { PresetId } from "./content/presets";
+import type { ProductId } from "./content/products";
+import type { EncounterId } from "./content/encounters";
+
+// Display names only. A missing id is a compile error.
+const attributes: Record<AttributeId, TextEntry> = {
+  might: { name: "Might" },
+  agility: { name: "Agility" },
+  intellect: { name: "Intellect" },
+  tech: { name: "Tech" },
+  perception: { name: "Perception" },
+  resilience: { name: "Resilience" },
+};
+
+const skills: Record<SkillId, TextEntry> = {
+  scavenging: { name: "Scavenging" },
+  extraction: { name: "Extraction" },
+  siphoning: { name: "Siphoning" },
+  hydroponics: { name: "Hydroponics" },
+  biochemistry: { name: "Biochemistry" },
+  fabrication: { name: "Fabrication" },
+  constructing: { name: "Constructing" },
+  hacking: { name: "Hacking" },
+  traversal: { name: "Traversal" },
+  wayfinding: { name: "Wayfinding" },
+  attack: { name: "Attack" },
+  defence: { name: "Defence" },
+  strength: { name: "Strength" },
+  health: { name: "Health" },
+};
+
+const items: Record<ItemId, TextEntry> = {
+  scrap: { name: "Scrap" },
+  metal_ore: { name: "Metal Ore" },
+  steel_bar: { name: "Steel Bar" },
+  dirty_water: { name: "Dirty Water" },
+  hydro_plant: { name: "Hydroponic Plant" },
+  scrap_pick: { name: "Scrap Pick" },
+  siphon_kit: { name: "Siphon Kit" },
+  ration_pack: { name: "Ration Pack" },
+  stim: { name: "Stim" },
+  scrap_pistol: { name: "Scrap Pistol" },
+  plated_vest: { name: "Plated Vest" },
+};
+
+const actions: Record<ActionId, TextEntry> = {
+  scavenge_scrap: { name: "Scavenge scrap" },
+  extract_ore: { name: "Extract metal ore" },
+  siphon_water: { name: "Siphon water" },
+  grow_plants: { name: "Grow plants" },
+  cook_ration: { name: "Prepare ration pack" },
+  smelt_steel: { name: "Smelt steel" },
+  craft_pistol: { name: "Fabricate scrap pistol" },
+};
+
+const locations: Record<LocationId, TextEntry> = {
+  haven_station: { name: "Haven Station", desc: "A fortified rail hub that the last settlers call home." },
+  rustfield_ruins: { name: "Rustfield Ruins", desc: "A collapsed factory district. Scrap crawlers nest here." },
+  dead_coast: { name: "The Dead Coast", desc: "A toxic shoreline with pipes that still hold fluids." },
+};
+
+const enemies: Record<EnemyId, TextEntry> = {
+  scrap_crawler: { name: "Scrap Crawler" },
+  rogue_drone: { name: "Rogue Drone" },
+  raider: { name: "Wasteland Raider" },
+};
+
+const presets: Record<PresetId, TextEntry> = {
+  scavenger: { name: "Scavenger", desc: "Sharp eyes and quick feet." },
+  engineer: { name: "Engineer", desc: "Builds and repairs anything." },
+  soldier: { name: "Soldier", desc: "Strong and hard to put down." },
+  hacker: { name: "Hacker", desc: "Opens locks and terminals." },
+  medic: { name: "Medic", desc: "Keeps people alive." },
+  drifter: { name: "Drifter", desc: "No specialty, no weakness." },
+};
+
+const products: Record<ProductId, TextEntry> = {
+  supporter_pass: { name: "Supporter Pass" },
+  portrait_pack_1: { name: "Portrait Pack I" },
+  queue_slot_1: { name: "Extra Action Slot" },
+};
+
+const encounters: Record<EncounterId, TextEntry> = {
+  scrap_cache: { name: "Scrap Cache", desc: "You spot a half-buried crate of salvage beside the route." },
+  toxic_cloud: { name: "Toxic Cloud", desc: "A yellow haze drifts across the path." },
+  wandering_trader: { name: "Wandering Trader", desc: "A lone trader with a patched-up cart waves you over." },
+  crashed_courier: { name: "Crashed Courier Drone", desc: "A sparking delivery drone lies in a crater, its cargo hatch jammed." },
+  ambush_crawlers: { name: "Crawler Swarm", desc: "Scrap crawlers pour out of the rubble." },
+  ambush_raiders: { name: "Raider Ambush", desc: "Raiders step out from behind a wreck." },
+};
+
+// Keys are "encounterId:choiceId". name is the button label and desc is the result.
+// A choice with a check also needs "encounterId:choiceId:fail" for the failure result.
+const choices: Record<string, TextEntry> = {
+  "scrap_cache:take": { name: "Grab it", desc: "You haul the crate open and take what is useful." },
+  "toxic_cloud:push_through": { name: "Push through", desc: "You hold your breath and make it through." },
+  "toxic_cloud:push_through:fail": { name: "Failed", desc: "You stagger, coughing, and lose time before you recover." },
+  "toxic_cloud:detour": { name: "Take the long way round", desc: "The detour costs time but keeps you safe." },
+  "wandering_trader:talk": { name: "Talk", desc: "The trader likes your manner and hands you a ration pack." },
+  "wandering_trader:talk:fail": { name: "Failed", desc: "The trader shrugs and turns away." },
+  "wandering_trader:ignore": { name: "Keep walking", desc: "You nod and keep moving." },
+  "crashed_courier:salvage": { name: "Salvage it", desc: "You pry the hatch open and pull out parts and a stim." },
+  "crashed_courier:salvage:fail": { name: "Failed", desc: "The hatch gives way badly and you only save some scrap." },
+  "crashed_courier:leave": { name: "Leave it", desc: "You leave it for someone braver." },
+};
+
+export const TEXT = { attributes, skills, items, actions, locations, enemies, presets, products, encounters, choices };
+export type TextKind = keyof typeof TEXT;
+
+function entryOf(kind: TextKind, id: string): TextEntry | undefined {
+  const table: Record<string, TextEntry> = TEXT[kind];
+  return Object.hasOwn(table, id) ? table[id] : undefined;
+}
+
+export function nameOf(kind: TextKind, id: string): string {
+  return entryOf(kind, id)?.name ?? id;
+}
+
+export function descOf(kind: TextKind, id: string): string {
+  return entryOf(kind, id)?.desc ?? "";
+}

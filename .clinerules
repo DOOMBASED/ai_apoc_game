@@ -1,0 +1,59 @@
+# Project rules
+
+## Stack
+- TypeScript (strict). shared/ holds game data and rules as plain functions. server/ is Fastify 5, tRPC 11, Zod, @fastify/cors, Drizzle and PostgreSQL, run with tsx. client/ is React with Vite.
+- Each of shared/, server/ and client/ has its own package.json; run commands from inside them.
+- server/package.json must stay CommonJS. Never add "type": "module" to it.
+- Server code imports shared code from "../../../shared/src/index". Never copy shared code into server/. Imports have no .js extension.
+- Tests: Vitest in shared/ and server/ (plain functions and the auth guard; keep logic that needs the database thin), Playwright in client/e2e.
+- Take versions from package.json. For other APIs, read the .d.ts files in node_modules, never bundled .js files.
+- Read only the sections of docs/api-notes.md and the roadmap step that the task names. Do not build roadmap features unless the task asks.
+- A real-time PvP package (realtime/) is planned. Do not add Colyseus or WebSocket code until a task asks for it.
+
+## Conventions
+- The server is authoritative. The client sends requests, never results (no xp, no times, no item counts).
+- Ids never change. Never type a game name, place name or item name in code; use nameOf(kind, id) or THEME.
+- New content: add the registry entry, add its text.ts entry, then run npm test in shared/ and fix every validate.test.ts error.
+- Travel encounters are planned by the server (planTrip), never rolled by the client. Each choice needs a text entry, and a ":fail" entry if it has a check.
+- Game rules go in shared/ as plain functions with a Vitest test. Pass time and random numbers in as arguments.
+- A procedure that reads or changes what a player is doing settles first (settleIdle, or settled() in routers/actions.ts), then reads the player again.
+- A procedure that changes data is a .mutation, never a .query.
+- Await every call that takes tx. A missing await still passes the tests.
+- Item, gold and xp changes happen only in server/ inside db.transaction, using src/game/grants.ts, with .for("update") on rows that are read and then changed.
+- Formulas take a skill level: use skillLevel, not skillXp.
+- Errors are new TRPCError({ code, message }) from "@trpc/server". There is no errors file.
+- Enforce uniqueness in the database (primary key or unique), not with a check before the insert.
+- Every tRPC procedure validates its input with Zod and uses authedProcedure unless it is public on purpose.
+- Schema changes: edit src/db/schema.ts, then npm run db:generate and npm run db:migrate. Never edit generated SQL.
+- Never silence a type error with any or as unknown as. Fix the declared type.
+- Client imports from server/ are type-only (import type).
+- Show chat or any player text as plain text only; never use dangerouslySetInnerHTML.
+- Monetization: no paid random rewards, and premium currency never converts into gold or tradeable items.
+- Keep components under 150 lines and files under 300 lines. Make small, focused edits. Indent with 2 spaces.
+- A feature is finished only when the server, a UI control and a test or browser check use it. Content that a later roadmap step will use (enemies, loot tables, products) is allowed. Never leave unused helpers, except in a step whose task says a later step uses them.
+- Never hardcode localhost in the client; build the server address from window.location.hostname.
+- Do not add dependencies without asking.
+
+## Commands
+- After each change run npm test and npm run typecheck in shared/ and in server/, and npm run build in client/. End each command with | tail -40 and fix errors first.
+- After changes in client/, also run npm run lint in client/ and fix any errors it reports. Only client/ has a lint script.
+- Never start, stop or restart dev servers or the database; ask the user. Playwright starts its own servers.
+- Run browser tests with npm run e2e from client/.
+
+## Working
+- Do one step per task. When it is done, report and stop; do not start the next step.
+- Read only the files the task names. If a file is missing, or a name or type you need is not in the prompt, stop and ask the user; never guess it. When a check fails, you may also read the files the error message names.
+- Start every path with the exact working directory from the environment block. Never guess the home folder.
+- Never read the same file twice in one task, except once after a failed edit. If you need to otherwise, stop and say why.
+- Use grep or line ranges unless a file is under 100 lines. Leave node_modules out of every search.
+- Create new files with the file-creation tool. Change an existing file with an edit that includes old_text, the exact current text; never recreate it. After two failed edits, stop and report the error.
+- Keep your thinking short. Do not re-decide which mode you are in.
+- In Plan mode use read-only commands only: cat, grep, head, tail, ls and sed -n. Never use sed -i, tee, mv, rm, or a redirect into the project.
+- In Plan mode write the plan only: the files to change, the steps and the checks. Changes run after the user switches to Act mode. Stop when the plan is written.
+- If you lose track of the task, stop and ask the user to start a new task.
+- If an approach needs a long deliberation, try the simplest one.
+- If a fix fails twice, stop and report the exact error.
+- When a value arrives empty or wrong, add temporary logs where it is set, sent and read, and report them before changing code. Remove the logs once the cause is fixed.
+- At 80% context, finish the current step, then use new_task with the goal, changed files and next step.
+- End each task with the list of changed files and what to check in the browser. Never say a behavior works from build or test output alone.
+- Start a new task after each finished feature.

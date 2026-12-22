@@ -1,0 +1,66 @@
+import { descOf, getEncounter, nameOf, tripFraction } from "../../shared/src/index";
+import Bar from "./Bar";
+import { reportLines } from "./report";
+import { api } from "./trpc";
+import type { Me, Notify, Run } from "./types";
+
+interface Props {
+  me: Me;
+  serverNow: number;
+  run: Run;
+  notify: Notify;
+}
+
+export default function ActivePanel({ me, serverNow, run, notify }: Props) {
+  const active = me.active;
+  if (!active) return <p>Idle.</p>;
+
+  const pendingId = active.pending;
+  if (pendingId) {
+    const encounter = getEncounter(pendingId);
+    return (
+      <div>
+        <h3>{nameOf("encounters", pendingId)}</h3>
+        <p>{descOf("encounters", pendingId)}</p>
+        {encounter?.choices.map((choice) => {
+          const key = `${pendingId}:${choice.id}`;
+          const choose = async () => {
+            const result = await api.resolveEncounter.mutate({ choiceId: choice.id });
+            notify(descOf("choices", result.success ? key : `${key}:fail`), ...reportLines(result.report));
+          };
+          return (
+            <button key={choice.id} onClick={() => void run(choose)}>
+              {nameOf("choices", key)}
+            </button>
+          );
+        })}
+      </div>
+    );
+  }
+
+  const secondsLeft = Math.max(0, Math.ceil((active.endsAt - serverNow) / 1000));
+
+  if (active.actionId === "travel") {
+    const label = `Travelling to ${nameOf("locations", active.targetId ?? "")}`;
+    return (
+      <div>
+        <p>{label}: {secondsLeft}s left</p>
+        <Bar fraction={tripFraction(active.legMs, active.leg, serverNow - active.startedAt)} label={label} />
+      </div>
+    );
+  }
+
+  const label = nameOf("actions", active.actionId);
+  const cycleMs = active.endsAt - active.startedAt;
+  const fraction = cycleMs > 0 ? (Math.max(0, serverNow - active.startedAt) % cycleMs) / cycleMs : 0;
+  const stop = async () => notify(...reportLines((await api.stopAction.mutate()).report));
+
+  return (
+    <div>
+      <p>
+        {label} <button onClick={() => void run(stop)}>Stop</button>
+      </p>
+      <Bar fraction={fraction} label={label} />
+    </div>
+  );
+}

@@ -1,0 +1,78 @@
+import { useCallback, useEffect, useRef, useState } from "react";
+import { reportLines } from "./report";
+import { api } from "./trpc";
+import type { Me } from "./types";
+
+// Holds the player, the message log and the server clock, and reloads when a timer ends.
+export function useGame() {
+  const [me, setMe] = useState<Me | null>(null);
+  const [log, setLog] = useState<string[]>([]);
+  const [error, setError] = useState("");
+  const [clockOffset, setClockOffset] = useState(0);
+  const [now, setNow] = useState(() => Date.now());
+  const latest = useRef(0);
+  const refreshing = useRef(false);
+  const lastRefresh = useRef(0);
+
+  const notify = useCallback((...lines: string[]) => {
+    const added = lines.filter(Boolean);
+    if (added.length > 0) setLog((old) => [...old, ...added].slice(-50));
+  }, []);
+
+  const load = useCallback(async () => {
+    if (!localStorage.getItem("token")) return;
+    const request = ++latest.current;
+    const data = await api.me.query();
+    // The server reports each event once, so log it even if a newer request has started.
+    notify(...reportLines(data.report));
+    if (request !== latest.current) return;
+    setClockOffset(data.serverNow - Date.now());
+    setMe(data);
+  }, [notify]);
+
+  const fail = (err: unknown) => setError(err instanceof Error ? err.message : "Something went wrong");
+
+  const run = useCallback(
+    async (task: () => Promise<unknown>) => {
+      setError("");
+      try {
+        await task();
+      } catch (err) {
+        fail(err);
+      }
+      try {
+        await load();
+      } catch (err) {
+        fail(err);
+      }
+    },
+    [load],
+  );
+
+  useEffect(() => {
+    const first = setTimeout(() => load().catch(fail), 0);
+    const id = setInterval(() => setNow(Date.now()), 250);
+    return () => {
+      clearTimeout(first);
+      clearInterval(id);
+    };
+  }, [load]);
+
+  const serverNow = now + clockOffset;
+  const active = me?.active;
+  const due = !!active && !active.pending && serverNow >= active.endsAt;
+
+  // Background reload. It does not clear the error message of the last command.
+  useEffect(() => {
+    if (!due || refreshing.current || Date.now() - lastRefresh.current < 1000) return;
+    refreshing.current = true;
+    lastRefresh.current = Date.now();
+    load()
+      .catch(fail)
+      .finally(() => {
+        refreshing.current = false;
+      });
+  }, [due, now, load]);
+
+  return { me, log, error, serverNow, run, notify };
+}

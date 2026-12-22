@@ -1,0 +1,41 @@
+:root { --bg: #050a06; --fg: #33ff66; --dim: #1d8c3c; --warn: #ff5f3c; --panel: #0a140c; }
+html[data-palette="amber"] { --bg: #0a0700; --fg: #ffb000; --dim: #8a5f00; --panel: #140e00; }
+html[data-palette="white"] { --bg: #050505; --fg: #e6e6e6; --dim: #808080; --panel: #101010; }
+
+html { font-size: 20px; }
+body { margin: 0; background: var(--bg); color: var(--fg); font-family: "VT323", monospace; }
+#root { max-width: 1100px; margin: 0 auto; padding: 12px; }
+h1, h2, h3 { text-transform: uppercase; font-weight: normal; letter-spacing: 0.08em; margin: 0.3em 0; }
+h1 { border-bottom: 1px solid var(--dim); }
+
+button { background: transparent; border: 0; color: var(--fg); font: inherit; text-transform: uppercase; cursor: pointer; }
+button::before { content: "[ "; }
+button::after { content: " ]"; }
+button:hover:not(:disabled) { background: var(--fg); color: var(--bg); }
+button:disabled { color: var(--dim); cursor: not-allowed; }
+:focus-visible { outline: 1px dashed var(--fg); }
+input, select { background: transparent; color: var(--fg); border: 1px solid var(--dim); font: inherit; }
+select option { background: var(--bg); }
+input[type="checkbox"] { accent-color: var(--fg); }
+label { display: block; }
+ul { list-style: none; margin: 0; padding: 0; }
+summary { text-transform: uppercase; cursor: pointer; }
+::selection { background: var(--fg); color: var(--bg); }
+
+.panel { border: 1px solid var(--dim); background: var(--panel); padding: 8px 12px; margin-bottom: 12px; }
+.stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; align-items: start; }
+@media (max-width: 699px) { .stats { grid-template-columns: 1fr; } }
+.rate { color: var(--dim); margin-left: 8px; }
+.log { max-height: 6em; overflow-y: auto; }
+.error { color: var(--warn); }
+.bar { height: 1em; border: 1px solid var(--fg); }
+.bar-fill { height: 100%; background: repeating-linear-gradient(90deg, var(--fg) 0 6px, transparent 6px 8px); transition: width 0.25s linear; }
+
+html[data-crt="on"] body::after {
+  content: ""; position: fixed; inset: 0; pointer-events: none;
+  background: repeating-linear-gradient(0deg, rgba(0, 0, 0, 0.25) 0 1px, transparent 1px 3px);
+}
+html[data-crt="on"] body { text-shadow: 0 0 4px currentColor; }
+html[data-motion="reduced"] body::after { display: none; }
+html[data-motion="reduced"] body { text-shadow: none; }
+html[data-motion="reduced"] .bar-fill { transition: none; }

@@ -1,0 +1,19 @@
+import { describe, it, expect } from "vitest";
+import { appRouter } from "./router";
+
+// An anonymous caller never reaches the database: the auth check runs first.
+const anonymous = appRouter.createCaller({ player: undefined });
+
+describe("auth guard", () => {
+  it("rejects me without a player", async () => {
+    await expect(anonymous.me()).rejects.toMatchObject({ code: "UNAUTHORIZED" });
+  });
+
+  it("rejects startAction without a player", async () => {
+    await expect(anonymous.startAction({} as never)).rejects.toMatchObject({ code: "UNAUTHORIZED" });
+  });
+
+  it("rejects stopAction without a player", async () => {
+    await expect(anonymous.stopAction()).rejects.toMatchObject({ code: "UNAUTHORIZED" });
+  });
+});
