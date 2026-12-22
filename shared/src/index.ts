@@ -23,3 +23,5 @@ export * from "./content/terrains";
 export * from "./content/map";
 export * from "./content/encounters";
 export * from "./idle";
+export * from "./combat-config";
+export * from "./combat";
