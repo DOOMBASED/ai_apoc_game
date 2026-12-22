@@ -20,4 +20,8 @@ describe("auth guard", () => {
   it("rejects attack without a player", async () => {
     await expect(anonymous.attack()).rejects.toMatchObject({ code: "UNAUTHORIZED" });
   });
+
+  it("rejects eat without a player", async () => {
+    await expect(anonymous.eat({ itemId: "ration_pack" })).rejects.toMatchObject({ code: "UNAUTHORIZED" });
+  });
 });
