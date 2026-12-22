@@ -53,3 +53,15 @@ export {
   XP_DEFENCE_SHARE,
   XP_HEALTH_SHARE,
 };
+
+export function fleeChance(agility: number): number {
+  return Math.min(FLEE_MAX, Math.max(FLEE_MIN, FLEE_BASE + FLEE_PER_AGILITY_MOD * attributeModifier(agility)));
+}
+
+export function healAmount(baseHeal: number, intellect: number): number {
+  return Math.max(MIN_HEAL, Math.round(baseHeal * (1 + HEAL_PER_INTELLECT_MOD * attributeModifier(intellect))));
+}
+
+export function critChance(perception: number): number {
+  return Math.min(CRIT_MAX, Math.max(0, CRIT_PER_PERCEPTION_MOD * attributeModifier(perception)));
+}
