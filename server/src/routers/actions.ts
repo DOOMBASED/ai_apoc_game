@@ -17,6 +17,7 @@ import type { Tx } from "../db/client";
 import { activeActions, encounterLog, players } from "../db/schema";
 import { addItem, addXp, inventoryMap, skillLevel, takeItem } from "../game/grants";
 import { settleIdle } from "../game/idle";
+import { advanceTrip } from "../game/tripflow";
 import type { ActiveRow } from "../game/travel";
 import { authedProcedure } from "../trpc";
 
@@ -166,18 +167,7 @@ export const actionProcedures = {
         if (outcome.xp) await addXp(tx, playerId, outcome.xp.skill, outcome.xp.amount);
         await tx.insert(encounterLog).values({ playerId, encounterId }).onConflictDoNothing();
 
-        const nextIndex = trip.leg + 1;
-        const nextLeg = trip.legs[nextIndex];
-        if (!nextLeg) throw new TRPCError({ code: "INTERNAL_SERVER_ERROR" });
-        const now = Date.now();
-        await tx
-          .update(activeActions)
-          .set({
-            startedAt: now,
-            endsAt: now + nextLeg.ms + (outcome.delayMs ?? 0),
-            trip: { ...trip, leg: nextIndex, pending: null },
-          })
-          .where(eq(activeActions.playerId, playerId));
+        await advanceTrip(tx, playerId, trip, outcome.delayMs ?? 0);
         return { encounterId, choiceId: input.choiceId, success: result.success, report };
       });
     }),
