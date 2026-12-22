@@ -14,7 +14,7 @@ import {
 import type { TripState } from "../../../shared/src/index";
 import { db } from "../db/client";
 import type { Tx } from "../db/client";
-import { activeActions, encounterLog, players } from "../db/schema";
+import { activeActions, encounterLog, fights, players } from "../db/schema";
 import { addItem, addXp, inventoryMap, skillLevel, takeItem } from "../game/grants";
 import { settleIdle } from "../game/idle";
 import { advanceTrip } from "../game/tripflow";
@@ -156,6 +156,8 @@ export const actionProcedures = {
       const playerId = ctx.player.id;
       return db.transaction(async (tx) => {
         const { report } = await settled(tx, playerId);
+        const [fightRow] = await tx.select().from(fights).where(eq(fights.playerId, playerId));
+        if (fightRow) throw new TRPCError({ code: "BAD_REQUEST", message: "Finish the fight first" });
         const active = await lockActive(tx, playerId);
         const trip = active.trip;
         const encounterId = trip?.pending;
