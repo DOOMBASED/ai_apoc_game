@@ -1,0 +1,83 @@
+import { CRIT_MULTIPLIER, damage, heal } from "../../../shared/src/index";
+
+// ── Types ──────────────────────────────────────────────────────────
+
+export interface FightInput {
+  playerHp: number;
+  playerMaxHp: number;
+  enemyHp: number;
+  playerPower: number;
+  playerDefence: number;
+  enemyPower: number;
+  enemyDefence: number;
+  critChance: number;
+  fleeChance: number;
+}
+
+export type FightAction = { type: "attack" } | { type: "eat"; heal: number };
+
+export interface FightRolls {
+  player: number;
+  enemy: number;
+  crit: number;
+  flee: number;
+}
+
+export interface FightResult {
+  playerHp: number;
+  enemyHp: number;
+  outcome: "ongoing" | "won" | "lost";
+  crit: boolean;
+}
+
+// ── Helpers ────────────────────────────────────────────────────────
+
+/** Enemy strikes back. Returns updated playerHp and outcome. */
+function enemyHitsBack(
+  playerHp: number,
+  enemyPower: number,
+  playerDefence: number,
+  enemyRoll: number,
+): { playerHp: number; outcome: "ongoing" | "lost" } {
+  const dmg = damage(enemyPower, playerDefence, enemyRoll);
+  const newHp = Math.max(0, playerHp - dmg);
+  return {
+    playerHp: newHp,
+    outcome: newHp === 0 ? "lost" : "ongoing",
+  };
+}
+
+// ── Main ───────────────────────────────────────────────────────────
+
+export function nextFight(
+  fight: FightInput,
+  action: FightAction,
+  rolls: FightRolls,
+): FightResult {
+  let { playerHp, enemyHp } = fight;
+  let crit = false;
+
+  if (action.type === "attack") {
+    const isCrit = rolls.crit < fight.critChance;
+    if (isCrit) {
+      crit = true;
+    }
+    const power = isCrit ? fight.playerPower * CRIT_MULTIPLIER : fight.playerPower;
+    const dmg = damage(power, fight.enemyDefence, rolls.player);
+    enemyHp = Math.max(0, enemyHp - dmg);
+
+    if (enemyHp === 0) {
+      return { playerHp, enemyHp, outcome: "won", crit };
+    }
+
+    const result = enemyHitsBack(playerHp, fight.enemyPower, fight.playerDefence, rolls.enemy);
+    playerHp = result.playerHp;
+    return { playerHp, enemyHp, outcome: result.outcome, crit };
+  }
+
+  // eat
+  playerHp = heal(playerHp, fight.playerMaxHp, action.heal);
+  const result = enemyHitsBack(playerHp, fight.enemyPower, fight.playerDefence, rolls.enemy);
+  playerHp = result.playerHp;
+  return { playerHp, enemyHp, outcome: result.outcome, crit: false };
+}
