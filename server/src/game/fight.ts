@@ -14,7 +14,7 @@ export interface FightInput {
   fleeChance: number;
 }
 
-export type FightAction = { type: "attack" } | { type: "eat"; heal: number };
+export type FightAction = { type: "attack" } | { type: "eat"; heal: number } | { type: "flee" };
 
 export interface FightRolls {
   player: number;
@@ -26,7 +26,7 @@ export interface FightRolls {
 export interface FightResult {
   playerHp: number;
   enemyHp: number;
-  outcome: "ongoing" | "won" | "lost";
+  outcome: "ongoing" | "won" | "lost" | "fled";
   crit: boolean;
 }
 
@@ -75,9 +75,20 @@ export function nextFight(
     return { playerHp, enemyHp, outcome: result.outcome, crit };
   }
 
-  // eat
-  playerHp = heal(playerHp, fight.playerMaxHp, action.heal);
-  const result = enemyHitsBack(playerHp, fight.enemyPower, fight.playerDefence, rolls.enemy);
-  playerHp = result.playerHp;
-  return { playerHp, enemyHp, outcome: result.outcome, crit: false };
+  if (action.type === "eat") {
+    playerHp = heal(playerHp, fight.playerMaxHp, action.heal);
+    const result = enemyHitsBack(playerHp, fight.enemyPower, fight.playerDefence, rolls.enemy);
+    playerHp = result.playerHp;
+    return { playerHp, enemyHp, outcome: result.outcome, crit: false };
+  }
+
+  // flee
+  if (rolls.flee < fight.fleeChance) {
+    return { playerHp, enemyHp, outcome: "fled", crit: false };
+  }
+
+  // failed flee — enemy gets a free hit
+  const result2 = enemyHitsBack(playerHp, fight.enemyPower, fight.playerDefence, rolls.enemy);
+  playerHp = result2.playerHp;
+  return { playerHp, enemyHp, outcome: result2.outcome, crit: false };
 }

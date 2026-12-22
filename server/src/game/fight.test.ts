@@ -93,4 +93,46 @@ describe("nextFight", () => {
     expect(result.enemyHp).toBe(20);
     expect(result.outcome).toBe("ongoing");
   });
+
+  it("flee: succeeds when roll < chance", () => {
+    const result = nextFight(
+      fight,
+      { type: "flee" },
+      { ...rolls, flee: 0.3 },
+    );
+    expect(result.outcome).toBe("fled");
+    expect(result.playerHp).toBe(20);
+    expect(result.enemyHp).toBe(20);
+  });
+
+  it("flee: fails when roll > chance, ongoing", () => {
+    const result = nextFight(
+      fight,
+      { type: "flee" },
+      { ...rolls, flee: 0.6 },
+    );
+    expect(result.outcome).toBe("ongoing");
+    expect(result.playerHp).toBe(17);
+    expect(result.enemyHp).toBe(20);
+  });
+
+  it("flee: fails when roll === chance, ongoing", () => {
+    const result = nextFight(
+      fight,
+      { type: "flee" },
+      { ...rolls, flee: 0.5 },
+    );
+    expect(result.outcome).toBe("ongoing");
+    expect(result.playerHp).toBe(17);
+  });
+
+  it("flee: fails when roll > chance, player dies", () => {
+    const result = nextFight(
+      { ...fight, playerHp: 3 },
+      { type: "flee" },
+      { ...rolls, flee: 0.6 },
+    );
+    expect(result.outcome).toBe("lost");
+    expect(result.playerHp).toBe(0);
+  });
 });
