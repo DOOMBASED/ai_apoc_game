@@ -1,4 +1,5 @@
 import { attributeModifier } from "./attributes";
+import type { ItemStack, LootEntry } from "./types";
 import {
   BASE_MAX_HP,
   CRIT_MULTIPLIER,
@@ -64,4 +65,25 @@ export function healAmount(baseHeal: number, intellect: number): number {
 
 export function critChance(perception: number): number {
   return Math.min(CRIT_MAX, Math.max(0, CRIT_PER_PERCEPTION_MOD * attributeModifier(perception)));
+}
+
+export function damage(power: number, defence: number, roll: number): number {
+  return Math.max(1, Math.floor(power * roll) - Math.floor(defence / 2));
+}
+
+export function heal(hp: number, maxHp: number, amount: number): number {
+  return Math.min(maxHp, hp + amount);
+}
+
+export function rollLoot(entries: LootEntry[], rolls: number[][]): ItemStack[] {
+  const result: ItemStack[] = [];
+  for (let i = 0; i < entries.length; i++) {
+    const entry = entries[i];
+    const [dropRoll, qtyRoll] = rolls[i];
+    if (dropRoll < entry.chance) {
+      const qty = entry.min + Math.floor(qtyRoll * (entry.max - entry.min + 1));
+      result.push({ itemId: entry.itemId, qty });
+    }
+  }
+  return result;
 }

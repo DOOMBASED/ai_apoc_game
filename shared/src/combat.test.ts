@@ -1,5 +1,6 @@
 import { describe, test, expect } from "vitest";
-import { maxHp, playerPower, playerDefence, enemyPower, fleeChance, healAmount, critChance } from "./combat";
+import type { ItemStack, LootEntry } from "./types";
+import { maxHp, playerPower, playerDefence, enemyPower, fleeChance, healAmount, critChance, damage, heal, rollLoot } from "./combat";
 
 describe("maxHp", () => {
   test("maxHp(1, 10) === 20", () => {
@@ -116,5 +117,52 @@ describe("critChance", () => {
 
   test("critChance(30) === 0.5", () => {
     expect(critChance(30)).toBe(0.5);
+  });
+});
+
+describe("damage", () => {
+  test("damage(10, 3, 1.0) === 9", () => {
+    expect(damage(10, 3, 1.0)).toBe(9);
+  });
+
+  test("damage(5, 10, 0.5) === 1 (minimum)", () => {
+    expect(damage(5, 10, 0.5)).toBe(1);
+  });
+
+  test("damage(10, 0, 1.5) === 15", () => {
+    expect(damage(10, 0, 1.5)).toBe(15);
+  });
+});
+
+describe("heal", () => {
+  test("heal(50, 100, 20) === 70", () => {
+    expect(heal(50, 100, 20)).toBe(70);
+  });
+
+  test("heal(90, 100, 20) === 100 (capped at maxHp)", () => {
+    expect(heal(90, 100, 20)).toBe(100);
+  });
+});
+
+describe("rollLoot", () => {
+  const entries: LootEntry[] = [
+    { itemId: "scrap", chance: 1, min: 1, max: 3 },
+    { itemId: "metal_ore", chance: 0, min: 1, max: 2 },
+    { itemId: "steel_bar", chance: 1, min: 1, max: 3 },
+  ];
+
+  test("chance 1 always drops, chance 0 never drops", () => {
+    const rolls: number[][] = [[0.5, 0.5], [0.5, 0.5], [0.5, 0.5]];
+    const result = rollLoot(entries, rolls);
+    expect(result).toHaveLength(2);
+    expect(result[0].itemId).toBe("scrap");
+    expect(result[1].itemId).toBe("steel_bar");
+  });
+
+  test("quantity at top of range: min 1, max 3, qtyRoll 0.99 gives 3", () => {
+    const rolls: number[][] = [[0.5, 0.99], [0.5, 0.5], [0.5, 0.99]];
+    const result = rollLoot(entries, rolls);
+    expect(result[0].qty).toBe(3);
+    expect(result[1].qty).toBe(3);
   });
 });
