@@ -1,6 +1,6 @@
 import { describe, test, expect } from "vitest";
 import type { ItemStack, LootEntry } from "./types";
-import { maxHp, playerPower, playerDefence, enemyPower, fleeChance, healAmount, critChance, damage, heal, rollLoot, restDurationMs } from "./combat";
+import { maxHp, playerPower, playerDefence, enemyPower, fleeChance, healAmount, critChance, damage, heal, rollLoot, restDurationMs, regenHp } from "./combat";
 
 describe("maxHp", () => {
   test("maxHp(1, 10) === 20", () => {
@@ -178,5 +178,23 @@ describe("restDurationMs", () => {
 
   test("hp above maxHp rests 0 ms", () => {
     expect(restDurationMs(110, 100)).toBe(0);
+  });
+});
+
+describe("regenHp", () => {
+  test("119999 ms gives +0 hp", () => {
+    expect(regenHp(95, 100, 119999)).toBe(95);
+  });
+
+  test("120000 ms gives +1 hp", () => {
+    expect(regenHp(95, 100, 120000)).toBe(96);
+  });
+
+  test("a long time stops at maxHp", () => {
+    expect(regenHp(95, 100, 600000)).toBe(100);
+  });
+
+  test("negative elapsed time changes nothing", () => {
+    expect(regenHp(95, 100, -5000)).toBe(95);
   });
 });

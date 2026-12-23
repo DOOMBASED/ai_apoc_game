@@ -17,3 +17,5 @@ export const XP_DEFENCE_SHARE = 0.5;
 export const XP_HEALTH_SHARE = 0.5;
 
 export const REST_MS_PER_HP = 10000;
+
+export const REGEN_MS_PER_HP = 120000;
