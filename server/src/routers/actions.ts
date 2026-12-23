@@ -6,9 +6,11 @@ import {
   getAction,
   getLocation,
   getSkill,
+  maxHp,
   meetsRequirements,
   planTrip,
   resolveChoice,
+  restDurationMs,
   routeTerrains,
 } from "../../../shared/src/index";
 import type { TripState } from "../../../shared/src/index";
@@ -93,6 +95,20 @@ export const actionProcedures = {
         return { endsAt, report };
       });
     }),
+
+  rest: authedProcedure.mutation(async ({ ctx }) => {
+    const playerId = ctx.player.id;
+    return db.transaction(async (tx) => {
+      const { report, player } = await settled(tx, playerId);
+      if (getLocation(player.locationId)?.type !== "town") throw new TRPCError({ code: "BAD_REQUEST", message: "Must be in town" });
+      const healthLevel = await skillLevel(tx, playerId, "health");
+      const maxHpVal = maxHp(healthLevel, player.attributes.resilience ?? 10);
+      if (player.hp >= maxHpVal) throw new TRPCError({ code: "BAD_REQUEST", message: "Already at full hp" });
+      const now = Date.now();
+      await begin(tx, { playerId, actionId: "rest", targetId: null, startedAt: now, endsAt: now + restDurationMs(player.hp, maxHpVal), trip: null });
+      return { report };
+    });
+  }),
 
   // The server plans the whole trip now, including every encounter. The client cannot reroll it.
   travel: authedProcedure

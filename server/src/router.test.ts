@@ -5,6 +5,10 @@ import { appRouter } from "./router";
 const anonymous = appRouter.createCaller({ player: undefined });
 
 describe("auth guard", () => {
+  it("rejects rest without a player", async () => {
+    await expect(anonymous.rest()).rejects.toMatchObject({ code: "UNAUTHORIZED" });
+  });
+
   it("rejects me without a player", async () => {
     await expect(anonymous.me()).rejects.toMatchObject({ code: "UNAUTHORIZED" });
   });
