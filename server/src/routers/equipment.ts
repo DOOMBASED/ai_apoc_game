@@ -4,9 +4,10 @@ import { z } from "zod";
 import { EQUIP_SLOTS, slotOf } from "../../../shared/src/index";
 import { db } from "../db/client";
 import type { Tx } from "../db/client";
-import { equipment, fights } from "../db/schema";
+import { activeActions, equipment, fights, players } from "../db/schema";
 import { takeOff } from "../game/gear";
 import { takeItem } from "../game/grants";
+import { collectStashes } from "../game/stash";
 import { settleIdle } from "../game/idle";
 import { authedProcedure } from "../trpc";
 
@@ -47,4 +48,19 @@ export const equipmentProcedures = {
         return { report };
       });
     }),
+
+  // Picks up everything the player dropped at this location.
+  recoverStash: authedProcedure.mutation(async ({ ctx }) => {
+    const playerId = ctx.player.id;
+    return db.transaction(async (tx) => {
+      const report = await settleOutsideFight(tx, playerId);
+      const [active] = await tx.select().from(activeActions).where(eq(activeActions.playerId, playerId));
+      if (active?.actionId === "travel") throw reject("You are travelling");
+      const [player] = await tx.select().from(players).where(eq(players.id, playerId));
+      if (!player) throw new TRPCError({ code: "NOT_FOUND" });
+      const items = await collectStashes(tx, playerId, player.locationId, Date.now());
+      if (items.length === 0) throw reject("There is nothing of yours here");
+      return { items, report };
+    });
+  }),
 };

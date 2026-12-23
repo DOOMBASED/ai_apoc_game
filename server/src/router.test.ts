@@ -38,6 +38,10 @@ describe("auth guard", () => {
     await expect(anonymous.unequip({ slot: "weapon" })).rejects.toMatchObject({ code: "UNAUTHORIZED" });
   });
 
+  it("rejects recoverStash without a player", async () => {
+    await expect(anonymous.recoverStash()).rejects.toMatchObject({ code: "UNAUTHORIZED" });
+  });
+
   it("rejects useItem without a player", async () => {
     await expect(anonymous.useItem({ itemId: "ration_pack" })).rejects.toMatchObject({ code: "UNAUTHORIZED" });
   });
