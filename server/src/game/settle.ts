@@ -11,6 +11,7 @@ import {
 } from "../../../shared/src/index";
 import type { Tx } from "../db/client";
 import { activeActions, fights, players } from "../db/schema";
+import { saveHp } from "./hp";
 import { addXp, addItem } from "./grants";
 import { advanceTrip } from "./tripflow";
 
@@ -25,6 +26,9 @@ export async function settleWin(tx: Tx, playerId: number, enemyId: string): Prom
   }
 
   await tx.delete(fights).where(eq(fights.playerId, playerId));
+
+  const [playerRow] = await tx.select().from(players).where(eq(players.id, playerId));
+  await saveHp(tx, playerId, playerRow.hp, Date.now());
 
   const drops = rollLoot(table, table.map(() => [Math.random(), Math.random()]));
   for (const drop of drops) {
@@ -45,6 +49,9 @@ export async function settleWin(tx: Tx, playerId: number, enemyId: string): Prom
 export async function settleFlee(tx: Tx, playerId: number): Promise<void> {
   await tx.delete(fights).where(eq(fights.playerId, playerId));
 
+  const [playerRow] = await tx.select().from(players).where(eq(players.id, playerId));
+  await saveHp(tx, playerId, playerRow.hp, Date.now());
+
   const [action] = await tx.select().from(activeActions).where(eq(activeActions.playerId, playerId));
   if (action && action.trip) {
     await advanceTrip(tx, playerId, action.trip, FLEE_DELAY_MS);
@@ -54,5 +61,6 @@ export async function settleFlee(tx: Tx, playerId: number): Promise<void> {
 export async function settleLoss(tx: Tx, playerId: number): Promise<void> {
   await tx.delete(fights).where(eq(fights.playerId, playerId));
   await tx.delete(activeActions).where(eq(activeActions.playerId, playerId));
-  await tx.update(players).set({ hp: 1, locationId: START_LOCATION }).where(eq(players.id, playerId));
+  await saveHp(tx, playerId, 1, Date.now());
+  await tx.update(players).set({ locationId: START_LOCATION }).where(eq(players.id, playerId));
 }

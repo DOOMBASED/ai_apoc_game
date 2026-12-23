@@ -12,6 +12,7 @@ import {
 import type { FightInput } from "./fight";
 import type { Tx } from "../db/client";
 import { fights, players } from "../db/schema";
+import { saveHp } from "./hp";
 import { skillLevel } from "./grants";
 
 export interface FightState {
@@ -89,6 +90,6 @@ export async function saveFight(
   playerId: number,
   { playerHp, enemyHp }: { playerHp: number; enemyHp: number },
 ): Promise<void> {
-  await tx.update(players).set({ hp: playerHp }).where(eq(players.id, playerId));
+  await saveHp(tx, playerId, playerHp, Date.now());
   await tx.update(fights).set({ enemyHp }).where(eq(fights.playerId, playerId));
 }
