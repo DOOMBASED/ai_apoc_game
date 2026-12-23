@@ -1,5 +1,5 @@
 import { pgTable, serial, text, integer, bigint, jsonb, primaryKey } from "drizzle-orm/pg-core";
-import type { TripState } from "../../../shared/src/types";
+import type { ItemStack, TripState } from "../../../shared/src/types";
 
 export const players = pgTable("players", {
   id: serial("id").primaryKey(),
@@ -59,4 +59,25 @@ export const fights = pgTable("fights", {
   playerId: integer("player_id").primaryKey().references(() => players.id),
   enemyId: text("enemy_id").notNull(),
   enemyHp: integer("enemy_hp").notNull(),
+});
+
+
+// What a player wears. One item per slot. Worn items are not in the inventory.
+export const equipment = pgTable(
+  "equipment",
+  {
+    playerId: integer("player_id").notNull().references(() => players.id),
+    slot: text("slot").notNull(),
+    itemId: text("item_id").notNull(),
+  },
+  (t) => [primaryKey({ columns: [t.playerId, t.slot] })],
+);
+
+// Items a defeated player left behind. They can be picked up until expiresAt.
+export const stashes = pgTable("stashes", {
+  id: serial("id").primaryKey(),
+  playerId: integer("player_id").notNull().references(() => players.id),
+  locationId: text("location_id").notNull(),
+  items: jsonb("items").$type<ItemStack[]>().notNull(),
+  expiresAt: bigint("expires_at", { mode: "number" }).notNull(),
 });
