@@ -10,7 +10,7 @@
       "problemMatcher": [],
       "presentation": { "group": "dev", "panel": "dedicated" }
     },
-        {
+    {
       "label": "Server dev (encounters x10)",
       "type": "shell",
       "command": "set -a; [ -f .env ] && . ./.env; set +a; ENCOUNTER_SCALE=10 npm run dev",

@@ -61,7 +61,6 @@ export const fights = pgTable("fights", {
   enemyHp: integer("enemy_hp").notNull(),
 });
 
-
 // What a player wears. One item per slot. Worn items are not in the inventory.
 export const equipment = pgTable(
   "equipment",
