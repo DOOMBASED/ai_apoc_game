@@ -13,7 +13,7 @@
     height: calc(100vh - 24px);
     gap: 12px;
     grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
-    grid-template-rows: auto auto minmax(0, 1fr);
+    grid-template-rows: auto calc(var(--map-h) + 2px) minmax(0, 1fr);
     grid-template-areas: "top top" "map main" "log stats";
   }
   .game > .panel { margin: 0; min-height: 0; overflow: auto; }
