@@ -32,6 +32,16 @@ export const ACTIONS = registry<ActionDef>()({
     inputs: [{ itemId: "steel_bar", qty: 2 }, { itemId: "scrap", qty: 5 }],
     outputs: [{ itemId: "scrap_pistol", qty: 1 }],
   },
+  craft_emitter: {
+    skill: "fabrication", locationId: "haven_station", baseMs: 7000, xp: 30, requiredLevel: 2,
+    inputs: [{ itemId: "steel_bar", qty: 1 }, { itemId: "scrap", qty: 8 }],
+    outputs: [{ itemId: "shock_emitter", qty: 1 }],
+  },
+  craft_vest: {
+    skill: "fabrication", locationId: "haven_station", baseMs: 9000, xp: 50, requiredLevel: 4,
+    inputs: [{ itemId: "steel_bar", qty: 3 }, { itemId: "scrap", qty: 10 }],
+    outputs: [{ itemId: "plated_vest", qty: 1 }],
+  },
 });
 
 export type ActionId = keyof typeof ACTIONS;

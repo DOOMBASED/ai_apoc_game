@@ -13,6 +13,7 @@ export const ITEMS = registry<ItemDef>()({
   stim: { type: "consumable", value: 15, heal: 25 },
   scrap_pistol: { type: "weapon", value: 60, attack: 4 },
   plated_vest: { type: "armor", value: 50, defence: 3 },
+  shock_emitter: { type: "gadget", value: 45, attack: 2 },
 });
 
 export type ItemId = keyof typeof ITEMS;

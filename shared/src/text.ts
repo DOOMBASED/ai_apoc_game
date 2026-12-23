@@ -48,6 +48,7 @@ const items: Record<ItemId, TextEntry> = {
   stim: { name: "Stim" },
   scrap_pistol: { name: "Scrap Pistol" },
   plated_vest: { name: "Plated Vest" },
+  shock_emitter: { name: "Shock Emitter" },
 };
 
 const actions: Record<ActionId, TextEntry> = {
@@ -58,6 +59,8 @@ const actions: Record<ActionId, TextEntry> = {
   cook_ration: { name: "Prepare ration pack" },
   smelt_steel: { name: "Smelt steel" },
   craft_pistol: { name: "Fabricate scrap pistol" },
+  craft_emitter: { name: "Fabricate shock emitter" },
+  craft_vest: { name: "Fabricate plated vest" },
 };
 
 const locations: Record<LocationId, TextEntry> = {

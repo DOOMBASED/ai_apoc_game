@@ -5,7 +5,7 @@ export interface SkillDef {
   attribute: string;
 }
 
-export type ItemType = "resource" | "tool" | "food" | "consumable" | "weapon" | "armor";
+export type ItemType = "resource" | "tool" | "food" | "consumable" | "weapon" | "armor" | "gadget";
 
 export interface ItemDef {
   type: ItemType;
