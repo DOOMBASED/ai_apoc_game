@@ -1,6 +1,7 @@
 import { ACTIONS, gatherDurationMs, getLocation, getSkill, nameOf, ratesPerHour } from "../../shared/src/index";
 import type { ActionDef } from "../../shared/src/index";
 import ActivePanel from "./ActivePanel";
+import FightPanel from "./FightPanel";
 import { reportLines } from "./report";
 import { api } from "./trpc";
 import type { Me, Notify, Run } from "./types";
@@ -24,6 +25,8 @@ export default function MainPanel({ me, serverNow, run, notify }: Props) {
   const routes = getLocation(me.locationId)?.links ?? [];
   const start = (actionId: string) => async () => notify(...reportLines((await api.startAction.mutate({ actionId })).report));
   const travel = (toLocationId: string) => async () => notify(...reportLines((await api.travel.mutate({ toLocationId })).report));
+
+  if (me.fight) return <FightPanel me={me} fight={me.fight} run={run} notify={notify} />;
 
   return (
     <>
