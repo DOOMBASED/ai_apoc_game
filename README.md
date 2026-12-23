@@ -22,7 +22,8 @@ Persistent browser game: React client (client/), Fastify + tRPC server (server/)
 
 ## Test
 - Rules and content: cd shared && npm test
-- Server: cd server && npm test && npm run typecheck
+- Server: cd server && npm test && npm run typecheck && npm run lint
+- Client: cd client && npm run build && npm run lint
 - Browser: cd client && npm run e2e
 
 ## Plans

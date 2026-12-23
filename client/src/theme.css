@@ -21,6 +21,7 @@ label { display: block; }
 ul { list-style: none; margin: 0; padding: 0; }
 summary { text-transform: uppercase; cursor: pointer; }
 ::selection { background: var(--fg); color: var(--bg); }
+* { scrollbar-width: thin; scrollbar-color: var(--dim) var(--panel); }
 
 .panel { border: 1px solid var(--dim); background: var(--panel); padding: 8px 12px; margin-bottom: 12px; }
 .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; align-items: start; }
@@ -45,4 +46,3 @@ html[data-motion="reduced"] .bar-fill { transition: none; }
 .map-marker:disabled { color: var(--dim); cursor: not-allowed; }
 .map-marker:hover:not(:disabled) { background: var(--fg); color: var(--bg); }
 .map-marker:focus-visible { outline: 1px dashed var(--fg); }
-* { scrollbar-width: thin; scrollbar-color: var(--dim) var(--panel); }
