@@ -1,7 +1,8 @@
-import { ATTRIBUTE_IDS, SKILLS, SKILL_IDS, attributeModifier, getItem, levelForXp, nameOf } from "../../shared/src/index";
+import { ATTRIBUTE_IDS, SKILLS, SKILL_IDS, attributeModifier, getItem, levelForXp, nameOf, slotOf } from "../../shared/src/index";
 import "./stats.css";
 import { reportLines } from "./report";
 import { api } from "./trpc";
+import GearPanel, { EquipButton } from "./GearPanel";
 import type { Me, Run, Notify } from "./types";
 
 const GROUPS = ["gathering", "artisan", "support", "combat"] as const;
@@ -40,6 +41,7 @@ export default function CharacterPanel({ me, run, notify }: { me: Me; run: Run; 
           </div>
         ))}
       </div>
+      <GearPanel me={me} run={run} notify={notify} />
       <h3>Inventory</h3>
       <ul className="slots">
         {me.inventory.map((i) => (
@@ -48,6 +50,7 @@ export default function CharacterPanel({ me, run, notify }: { me: Me; run: Run; 
             {getItem(i.itemId)?.heal && !me.fight ? (
               <button aria-label={`Use ${nameOf("items", i.itemId)}`} disabled={!canUse} onClick={() => void run(consume(i.itemId))}>Use</button>
             ) : null}
+            {slotOf(i.itemId) ? <EquipButton me={me} itemId={i.itemId} run={run} notify={notify} /> : null}
           </li>
         ))}
       </ul>
