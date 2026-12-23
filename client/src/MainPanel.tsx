@@ -1,8 +1,6 @@
 import { ACTIONS, gatherDurationMs, getLocation, getSkill, nameOf, ratesPerHour } from "../../shared/src/index";
 import type { ActionDef } from "../../shared/src/index";
 import ActivePanel from "./ActivePanel";
-import FightPanel from "./FightPanel";
-import MapPanel from "./MapPanel";
 import { reportLines } from "./report";
 import { api } from "./trpc";
 import type { Me, Notify, Run } from "./types";
@@ -29,12 +27,9 @@ export default function MainPanel({ me, serverNow, run, notify }: Props) {
     notify(...reportLines(result.report));
   };
 
-  if (me.fight) return <FightPanel me={me} fight={me.fight} run={run} notify={notify} />;
-
   return (
     <>
       <ActivePanel me={me} serverNow={serverNow} run={run} notify={notify} />
-      <MapPanel me={me} serverNow={serverNow} run={run} notify={notify} />
       <h3>Actions</h3>
       {actionsHere.map(([id, def]) => (
         <div key={id}>

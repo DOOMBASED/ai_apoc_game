@@ -1,10 +1,13 @@
+import FightPanel from "./FightPanel";
 import LogPanel from "./LogPanel";
 import MainPanel from "./MainPanel";
+import MapPanel from "./MapPanel";
 import SettingsPanel from "./SettingsPanel";
 import { useSettings } from "./settings";
-import StatsPanel from "./StatsPanel";
+import CharacterPanel from "./CharacterPanel";
 import TopBar from "./TopBar";
 import type { Me, Notify, Run } from "./types";
+import "./layout.css";
 
 interface Props {
   me: Me;
@@ -17,12 +20,21 @@ interface Props {
 export default function GamePanel({ me, serverNow, run, notify, log }: Props) {
   const [settings, setSettings] = useSettings();
   return (
-    <div>
-      <section className="panel"><TopBar me={me} /></section>
-      <section className="panel"><MainPanel me={me} serverNow={serverNow} run={run} notify={notify} /></section>
-      <section className="panel"><LogPanel lines={log} typed={settings.typed && !settings.reduceMotion} /></section>
-      <section className="panel"><StatsPanel me={me} /></section>
-      <section className="panel"><SettingsPanel settings={settings} onChange={setSettings} /></section>
+    <div className="game">
+      <section className="panel area-top">
+        <TopBar me={me} />
+        <SettingsPanel settings={settings} onChange={setSettings} />
+      </section>
+      {me.fight ? (
+        <section className="panel area-fight"><FightPanel me={me} fight={me.fight} run={run} notify={notify} /></section>
+      ) : (
+        <>
+          <section className="panel area-map"><MapPanel me={me} serverNow={serverNow} run={run} notify={notify} /></section>
+          <section className="panel area-main"><MainPanel me={me} serverNow={serverNow} run={run} notify={notify} /></section>
+        </>
+      )}
+      <section className="panel area-log"><LogPanel lines={log} typed={settings.typed && !settings.reduceMotion} /></section>
+      <section className="panel area-stats"><CharacterPanel me={me} /></section>
     </div>
   );
 }

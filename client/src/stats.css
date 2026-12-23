@@ -1,0 +1,10 @@
+.stat-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0 12px; }
+.skill-groups { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px 12px; }
+.skill-groups h4 { margin: 0; font-weight: normal; text-transform: uppercase; color: var(--dim); }
+.skill-groups li { font-size: 0.85em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.level { color: var(--dim); }
+.slots { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
+.slots li { min-height: 44px; padding: 2px 6px; border: 1px solid var(--dim); font-size: 0.85em; }
+@media (min-width: 1000px) {
+  .skill-groups, .slots { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}
