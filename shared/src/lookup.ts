@@ -5,6 +5,7 @@ import type {
   ItemDef,
   LocationDef,
   LootEntry,
+  NpcDef,
   SkillDef,
   TerrainDef,
 } from "./types";
@@ -14,6 +15,7 @@ import { ITEMS } from "./content/items";
 import { LOCATIONS } from "./content/locations";
 import { SKILLS } from "./content/skills";
 import { ENCOUNTERS } from "./content/encounters";
+import { NPCS } from "./content/npcs";
 import { TERRAINS } from "./content/terrains";
 
 function pick<T>(entries: Record<string, T>, id: string): T | undefined {
@@ -27,4 +29,5 @@ export const getSkill = (id: string): SkillDef | undefined => pick<SkillDef>(SKI
 export const getEncounter = (id: string): EncounterDef | undefined => pick<EncounterDef>(ENCOUNTERS, id);
 export const getTerrain = (id: string): TerrainDef | undefined => pick<TerrainDef>(TERRAINS, id);
 export const getEnemy = (id: string): EnemyDef | undefined => pick<EnemyDef>(ENEMIES, id);
+export const getNpc = (id: string): NpcDef | undefined => pick<NpcDef>(NPCS, id);
 export const getLootTable = (id: string): LootEntry[] | undefined => pick<LootEntry[]>(LOOT_TABLES, id);

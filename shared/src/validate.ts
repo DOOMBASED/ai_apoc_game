@@ -4,6 +4,7 @@ import { ITEMS } from "./content/items";
 import { ACTIONS } from "./content/actions";
 import { LOCATIONS } from "./content/locations";
 import { ENEMIES, LOOT_TABLES } from "./content/enemies";
+import { NPCS } from "./content/npcs";
 import { PRESETS } from "./content/presets";
 import { PRODUCTS } from "./content/products";
 import { MAP_ROWS } from "./content/map";
@@ -70,6 +71,18 @@ export function validateContent(): string[] {
   for (const [id, enemy] of Object.entries(ENEMIES)) {
     if (!has(LOCATIONS, enemy.locationId)) errors.push(`enemy ${id}: unknown location ${enemy.locationId}`);
     if (!has(LOOT_TABLES, enemy.lootTable)) errors.push(`enemy ${id}: unknown loot table ${enemy.lootTable}`);
+  }
+
+  for (const [id, npc] of Object.entries(NPCS)) {
+    if (!has(LOCATIONS, npc.locationId)) errors.push(`npc ${id}: unknown location ${npc.locationId}`);
+    for (const itemId of npc.sells) {
+      if (!has(ITEMS, itemId)) errors.push(`npc ${id}: unknown sell item ${itemId}`);
+      const item = ITEMS[itemId as keyof typeof ITEMS];
+      if (item?.type === "tool") errors.push(`npc ${id}: ${itemId} is a tool`);
+      if (item !== undefined && item.value < 1) errors.push(`npc ${id}: ${itemId} value below 1`);
+    }
+    if (npc.buys.includes("tool")) errors.push(`npc ${id}: cannot buy tools`);
+    if (npc.sells.length === 0 && npc.buys.length === 0) errors.push(`npc ${id}: neither sells nor buys anything`);
   }
 
   for (const [id, entries] of Object.entries(LOOT_TABLES)) {
