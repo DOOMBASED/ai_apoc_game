@@ -1,6 +1,7 @@
 import { ACTIONS, gatherDurationMs, getLocation, getSkill, nameOf, ratesPerHour } from "../../shared/src/index";
 import type { ActionDef } from "../../shared/src/index";
 import ActivePanel from "./ActivePanel";
+import StashNotice from "./StashNotice";
 import { reportLines } from "./report";
 import { api } from "./trpc";
 import type { Me, Notify, Run } from "./types";
@@ -30,6 +31,7 @@ export default function MainPanel({ me, serverNow, run, notify }: Props) {
   return (
     <>
       <ActivePanel me={me} serverNow={serverNow} run={run} notify={notify} />
+      <StashNotice me={me} serverNow={serverNow} run={run} notify={notify} />
       <h3>Actions</h3>
       {actionsHere.map(([id, def]) => (
         <div key={id}>
