@@ -3,9 +3,9 @@
 Prompts name the sections to read. Read only those.
 
 ## Where things live
-- shared/src: types.ts (all shared types), content/*.ts (registries), text.ts (names), theme.ts (setting words and boot lines), start.ts, lookup.ts, validate.ts, xp.ts, attributes.ts, timing.ts, requirements.ts, world.ts (routes), trip.ts (planTrip), choices.ts (resolveChoice), idle.ts (planCycles, IdleReport, ratesPerHour), combat.ts (stat formulas, damage, loot, rest and regeneration), combat-config.ts (every combat tuning number).
-- server/src: trpc.ts (context, authedProcedure), router.ts (merges the routers), routers/character.ts (createCharacter, me), routers/actions.ts (startAction, travel, stopAction, rest, resolveEncounter and the helpers begin, settled, lockActive), routers/combat.ts (attack, flee, eat), routers/items.ts (useItem), game/idle.ts (settleIdle), game/travel.ts (finishLeg, arrive), game/grants.ts (addXp, addItem, takeItem, inventoryMap, skillXp, skillLevel), game/fight.ts (nextFight), game/fightstate.ts (loadFight, saveFight), game/settle.ts (settleWin, settleLoss, settleFlee), game/tripflow.ts (advanceTrip), game/hp.ts (currentHp, saveHp), db/schema.ts (tables), db/client.ts.
-- client/src: App.tsx, useGame.ts (player, log, server clock, reload), GamePanel.tsx (layout), TopBar.tsx, MainPanel.tsx (actions, rest), MapPanel.tsx (map, travel), FightPanel.tsx (fight screen), ActivePanel.tsx, LogPanel.tsx, CharacterPanel.tsx (attributes, skills, inventory, Use button), SettingsPanel.tsx, settings.ts, report.ts (log lines), useTabTitle.ts, Bar.tsx, BootScreen.tsx, theme.css (colors, shared styles), layout.css (screen grid), stats.css (skill and inventory grids), trpc.ts, types.ts (Me, Run, Notify), CreateCharacter.tsx. Browser test: client/e2e/start.spec.ts.
+- shared/src: types.ts (all shared types), content/*.ts (registries), text.ts (names), theme.ts (setting words and boot lines), start.ts, lookup.ts, validate.ts, xp.ts, attributes.ts, timing.ts, requirements.ts, world.ts (routes), trip.ts (planTrip), choices.ts (resolveChoice), idle.ts (planCycles, IdleReport, ratesPerHour), combat.ts (stat formulas, damage, loot, rest and regeneration), combat-config.ts (every combat tuning number), game/gear.ts (wornItems, takeOff) and game/stash.ts (dropStash, collectStashes).
+- server/src: trpc.ts (context, authedProcedure), router.ts (merges the routers), routers/character.ts (createCharacter, me), routers/actions.ts (startAction, travel, stopAction, rest, resolveEncounter and the helpers begin, settled, lockActive), routers/combat.ts (attack, flee, eat), routers/items.ts (useItem), routers/equipment.ts (equip, unequip, recoverStash), game/idle.ts (settleIdle), game/travel.ts (finishLeg, arrive), game/grants.ts (addXp, addItem, takeItem, inventoryMap, skillXp, skillLevel), game/fight.ts (nextFight), game/fightstate.ts (loadFight, saveFight), game/settle.ts (settleWin, settleLoss, settleFlee), game/tripflow.ts (advanceTrip), game/hp.ts (currentHp, saveHp), db/schema.ts (tables), db/client.ts.
+- client/src: App.tsx, useGame.ts (player, log, server clock, reload), GamePanel.tsx (layout), TopBar.tsx, MainPanel.tsx (actions, rest), MapPanel.tsx (map, travel), FightPanel.tsx (fight screen), ActivePanel.tsx, LogPanel.tsx, CharacterPanel.tsx (attributes, skills, inventory, Use button), SettingsPanel.tsx, settings.ts, report.ts (log lines), useTabTitle.ts, Bar.tsx, BootScreen.tsx, theme.css (colors, shared styles), layout.css (screen grid), stats.css (skill and inventory grids), trpc.ts, types.ts (Me, Run, Notify), CreateCharacter.tsx, GearPanel.tsx (worn items, Equip button) and StashNotice.tsx (dropped items). Browser test: client/e2e/start.spec.ts.
 
 ## Idle loop
 - settleIdle(tx, playerId, now) locks the player row, grants finished cycles, finishes a travel leg or a rest, sets players.lastSeenAt and returns an IdleReport.
@@ -64,8 +64,15 @@ Prompts name the sections to read. Read only those.
 - maxHp = BASE_MAX_HP + HP_PER_LEVEL * (health level - 1) + HP_PER_RESILIENCE_MOD * resilience modifier, at least MIN_MAX_HP.
 - playerPower = attack level + strength level + might modifier, at least MIN_POWER. playerDefence = defence level + resilience modifier, at least 0. enemyPower = attack + strength.
 - damage = floor(power * roll) - floor(defence / 2), at least 1, with a roll from 0.5 to 1.5. A critical hit multiplies the power by CRIT_MULTIPLIER.
-- critChance comes from perception, fleeChance from agility and healAmount from intellect. Tech is not used in combat yet.
+- critChance comes from perception, fleeChance from agility and healAmount from intellect. Tech raises the attack of worn items.
 - Every number is in shared/src/combat-config.ts. Import the constants from shared's index; combat.ts does not re-export them.
+
+## Equipment
+- A worn item is one equipment row (playerId, slot, itemId) and is not in the inventory. The slots are weapon, body and gadget; slotOf(itemId) gets the slot from the item type.
+- equip, unequip and recoverStash are in routers/equipment.ts. They settle first and are refused in a fight.
+- gearBonus(itemIds, tech) adds up attack and defence. Tech changes the attack total by TECH_ATTACK_PER_MOD per modifier point; defence is flat. loadFight adds the result to playerPower and playerDefence.
+- settleLoss calls dropStash before it deletes the trip. Everything carried and worn, except tools, goes into a stashes row at stashPlace(from, to) for STASH_MS. Each defeat makes its own stash.
+- collectStashes gives back every stash at the player's location. The items go to the inventory, not back into the slots. me returns only stashes that have not expired.
 
 ## Debugging
 - When a value arrives empty or wrong, add temporary logs where it is set, sent and read, and report them before changing code. Remove the logs once the cause is fixed.
