@@ -3,8 +3,8 @@
 Prompts name the sections to read. Read only those.
 
 ## Where things live
-- shared/src: types.ts (all shared types), content/*.ts (registries), text.ts (names), theme.ts (setting words and boot lines), start.ts, lookup.ts, validate.ts, xp.ts, attributes.ts, timing.ts, requirements.ts, world.ts (routes), trip.ts (planTrip), choices.ts (resolveChoice), idle.ts (planCycles, IdleReport, ratesPerHour).
-- server/src: trpc.ts (context, authedProcedure), router.ts (merges the routers), routers/character.ts (createCharacter, me), routers/actions.ts (startAction, travel, stopAction, resolveEncounter and the helpers begin, settled, lockActive), game/idle.ts (settleIdle), game/travel.ts (finishLeg, arrive), game/grants.ts (addXp, addItem, takeItem, inventoryMap, skillXp, skillLevel), db/schema.ts (tables), db/client.ts.
+- shared/src: types.ts (all shared types), content/*.ts (registries), text.ts (names), theme.ts (setting words and boot lines), start.ts, lookup.ts, validate.ts, xp.ts, attributes.ts, timing.ts, requirements.ts, world.ts (routes), trip.ts (planTrip), choices.ts (resolveChoice), idle.ts (planCycles, IdleReport, ratesPerHour), combat.ts (stat formulas, loot, regen), combat-config.ts (all tuning constants).
+- server/src: trpc.ts (context, authedProcedure), router.ts (merges the routers), routers/character.ts (createCharacter, me), routers/actions.ts (startAction, travel, stopAction, resolveEncounter and the helpers begin, settled, lockActive), routers/combat.ts (attack, flee, eat), game/idle.ts (settleIdle), game/travel.ts (finishLeg, arrive), game/grants.ts (addXp, addItem, takeItem, inventoryMap, skillXp, skillLevel), game/fightstate.ts (loadFight, saveFight), game/settle.ts (settleWin, settleLoss, settleFlee), db/schema.ts (tables), db/client.ts.
 - client/src: App.tsx, useGame.ts (player, log, server clock, reload), GamePanel.tsx (layout), TopBar.tsx, MainPanel.tsx (actions, travel), ActivePanel.tsx, LogPanel.tsx, StatsPanel.tsx, SettingsPanel.tsx, settings.ts, report.ts (log lines), useTabTitle.ts, Bar.tsx, BootScreen.tsx, theme.css, trpc.ts, types.ts (Me, Run, Notify), CreateCharacter.tsx. Browser test: client/e2e/start.spec.ts.
 
 ## Idle loop
@@ -53,3 +53,11 @@ Prompts name the sections to read. Read only those.
 - The server plans a trip when it starts (routers/actions.ts) and stores it in active_actions.trip. The client only shows it. Encounters are resolved with resolveEncounter, which uses resolveChoice from shared/.
 - New encounter: add it to content/encounters.ts, add an entry to text.ts encounters, add "encounterId:choiceId" text entries to choices (and ":fail" for choices with a check), and add it to a terrain table. validate.test.ts reports anything missing.
 - ENCOUNTER_SCALE (server environment variable) multiplies every encounter chance. 0 turns encounters off and 10 makes them nearly certain.
+
+## Combat
+- HP lives in `players.hp`; the active fight is a `fights` row (enemyId, enemyHp). `loadFight` reads both tables, computes skill levels and attributes (resilience→maxHp/defence, might→power, perception→critChance, agility→fleeChance, strength→power, intellect→heal), and builds a FightInput. `saveFight` persists playerHp via saveHp and enemyHp to the fights row.
+- `nextFight` takes a FightInput, an action type (attack/flee/eat), and a rolls object; it returns updated HP values and an outcome string (won/lost/fled).
+- `settleWin`: deletes the fight row, restores player HP, rolls loot from the enemy's table, awards XP to attack/strength/defence/health, and advances the trip. `settleFlee`: deletes the fight, restores HP, advances the trip with a FLEE_DELAY_MS penalty. `settleLoss`: deletes fight and active action, heals to 1 HP, teleports the player to START_LOCATION.
+- Ambushes carry an enemyId in the encounter definition. When resolveEncounter triggers one, the server creates a fights row and the client enters combat. After a win or flee the trip continues; on loss the trip is aborted and the player returns to start.
+- Stat formulas: maxHp = BASE_MAX_HP + HP_PER_LEVEL*(healthLevel-1) + HP_PER_RESILIENCE_MOD*attrMod(resilience); playerPower = attackLevel + strengthLevel + attrMod(might); playerDefence = defenceLevel + attrMod(resilience); enemyPower = attack + strength; critChance = CRIT_PER_PERCEPTION_MOD*attrMod(perception); fleeChance = FLEE_BASE + FLEE_PER_AGILITY_MOD*attrMod(agility).
+- combat-config.ts holds every tuning constant. REST_MS_PER_HP (10 s/HP) and REGEN_MS_PER_HP (120 s/HP) govern resting and regeneration.
