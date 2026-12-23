@@ -6,6 +6,13 @@
 .map-panel { height: 100%; min-height: var(--map-h); }
 .map-panel img { position: absolute; inset: 0; height: 100%; }
 
+/* Keep the main and character panels compact on all screen sizes. */
+.area-main p { margin: 2px 0; }
+.area-main h4 { margin: 6px 0 2px; }
+.area-stats h3 { margin: 4px 0 2px; font-size: 1em; }
+.area-stats .slots { gap: 4px; }
+.area-stats .slots li { min-height: 0; }
+
 @media (min-width: 1000px) {
   .game {
     --map-h: min(377px, 27.3vw - 11px, 45vh);
