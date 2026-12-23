@@ -6,6 +6,7 @@ import { START_LOCATION, STARTER_ITEMS, levelForXp, maxHp, validatePointBuy } fr
 import { db } from "../db/client";
 import { activeActions, fights, inventory, players, skills } from "../db/schema";
 import { addItem } from "../game/grants";
+import { currentHp } from "../game/hp";
 import { settleIdle } from "../game/idle";
 import { authedProcedure, publicProcedure } from "../trpc";
 
@@ -53,7 +54,7 @@ export const characterProcedures = {
       report,
       locationId: player.locationId,
       attributes: player.attributes,
-      hp: player.hp,
+      hp: await db.transaction((tx) => currentHp(tx, player.id, now)),
       maxHp: maxHp(levelForXp(skillRows.find((s) => s.skill === "health")?.xp ?? 0), player.attributes.resilience ?? 10),
       skills: skillRows.map((s) => ({ skill: s.skill, xp: s.xp, level: levelForXp(s.xp) })),
       inventory: items.filter((i) => i.qty > 0).map((i) => ({ itemId: i.itemId, qty: i.qty })),

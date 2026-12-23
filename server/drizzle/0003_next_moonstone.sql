@@ -1,0 +1,1 @@
+ALTER TABLE "players" ADD COLUMN "hp_updated_at" bigint DEFAULT 0 NOT NULL;
