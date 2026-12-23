@@ -16,31 +16,35 @@ export default function CharacterPanel({ me, run, notify }: { me: Me; run: Run; 
   };
   return (
     <>
-      <h3>Attributes</h3>
-      <ul className="stat-grid">
-        {ATTRIBUTE_IDS.map((id) => {
-          const score = me.attributes[id] ?? 10;
-          return <li key={id}>{nameOf("attributes", id)}: {score} ({attributeModifier(score)})</li>;
-        })}
-      </ul>
-      <h3>Skills</h3>
-      <div className="skill-groups">
-        {GROUPS.map((group) => (
-          <div key={group}>
-            <h4>{group}</h4>
-            <ul>
-              {SKILL_IDS.filter((id) => SKILLS[id].category === group).map((id) => {
-                const xp = xpBySkill[id] ?? 0;
-                return (
-                  <li key={id}>
-                    <span className="level">{levelForXp(xp)}</span> <span>{nameOf("skills", id)}: {xp} xp</span>
-                  </li>
-                );
-              })}
-            </ul>
-          </div>
-        ))}
-      </div>
+      <details>
+        <summary>Attributes</summary>
+        <ul className="stat-grid">
+          {ATTRIBUTE_IDS.map((id) => {
+            const score = me.attributes[id] ?? 10;
+            return <li key={id}>{nameOf("attributes", id)}: {score} ({attributeModifier(score)})</li>;
+          })}
+        </ul>
+      </details>
+      <details>
+        <summary>Skills</summary>
+        <div className="skill-groups">
+          {GROUPS.map((group) => (
+            <div key={group}>
+              <h4>{group}</h4>
+              <ul>
+                {SKILL_IDS.filter((id) => SKILLS[id].category === group).map((id) => {
+                  const xp = xpBySkill[id] ?? 0;
+                  return (
+                    <li key={id}>
+                      <span className="level">{levelForXp(xp)}</span> <span>{nameOf("skills", id)}: {xp} xp</span>
+                    </li>
+                  );
+                })}
+              </ul>
+            </div>
+          ))}
+        </div>
+      </details>
       <GearPanel me={me} run={run} notify={notify} />
       <h3>Inventory</h3>
       <ul className="slots">

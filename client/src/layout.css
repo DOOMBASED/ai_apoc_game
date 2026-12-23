@@ -12,6 +12,7 @@
 .area-stats h3 { margin: 4px 0 2px; font-size: 1em; }
 .area-stats .slots { gap: 4px; }
 .area-stats .slots li { min-height: 0; }
+.area-stats summary { margin: 4px 0 2px; letter-spacing: 0.08em; }
 
 @media (min-width: 1000px) {
   .game {
