@@ -51,6 +51,7 @@ export const ENCOUNTERS = registry<EncounterDef>()({
     ],
   },
   ambush_crawlers: { kind: "ambush", once: false, enemyId: "scrap_crawler", choices: [] },
+  ambush_drones: { kind: "ambush", once: false, enemyId: "rogue_drone", choices: [] },
   ambush_raiders: { kind: "ambush", once: false, enemyId: "raider", choices: [] },
 });
 

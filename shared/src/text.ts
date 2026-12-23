@@ -96,6 +96,7 @@ const encounters: Record<EncounterId, TextEntry> = {
   wandering_trader: { name: "Wandering Trader", desc: "A lone trader with a patched-up cart waves you over." },
   crashed_courier: { name: "Crashed Courier Drone", desc: "A sparking delivery drone lies in a crater, its cargo hatch jammed." },
   ambush_crawlers: { name: "Crawler Swarm", desc: "Scrap crawlers pour out of the rubble." },
+  ambush_drones: { name: "Drone Patrol", desc: "A rogue drone drops from the smoke with its weapons hot." },
   ambush_raiders: { name: "Raider Ambush", desc: "Raiders step out from behind a wreck." },
 };
 

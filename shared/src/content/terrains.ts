@@ -24,6 +24,7 @@ export const TERRAINS = registry<TerrainDef>()({
       { encounterId: "toxic_cloud", weight: 6 },
       { encounterId: "crashed_courier", weight: 1 },
       { encounterId: "ambush_crawlers", weight: 8 },
+      { encounterId: "ambush_drones", weight: 4 },
     ],
   },
   coast: {
