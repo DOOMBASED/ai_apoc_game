@@ -5,6 +5,7 @@ import type { ItemId } from "./content/items";
 import type { ActionId } from "./content/actions";
 import type { LocationId } from "./content/locations";
 import type { EnemyId } from "./content/enemies";
+import type { NpcId } from "./content/npcs";
 import type { PresetId } from "./content/presets";
 import type { ProductId } from "./content/products";
 import type { EncounterId } from "./content/encounters";
@@ -75,6 +76,12 @@ const enemies: Record<EnemyId, TextEntry> = {
   raider: { name: "Wasteland Raider" },
 };
 
+const npcs: Record<NpcId, TextEntry> = {
+  quartermaster: { name: "Quartermaster Voss", desc: "She weighs every bolt twice and trusts nobody's count but her own." },
+  field_medic: { name: "Doc Maren", desc: "A tired medic with a locked cabinet and steady hands." },
+  coast_trader: { name: "Old Tam", desc: "He has sold salvage on this shore since before the machines woke." },
+};
+
 const presets: Record<PresetId, TextEntry> = {
   scavenger: { name: "Scavenger", desc: "Sharp eyes and quick feet." },
   engineer: { name: "Engineer", desc: "Builds and repairs anything." },
@@ -115,7 +122,7 @@ const choices: Record<string, TextEntry> = {
   "crashed_courier:leave": { name: "Leave it", desc: "You leave it for someone braver." },
 };
 
-export const TEXT = { attributes, skills, items, actions, locations, enemies, presets, products, encounters, choices };
+export const TEXT = { attributes, skills, items, actions, locations, enemies, npcs, presets, products, encounters, choices };
 export type TextKind = keyof typeof TEXT;
 
 function entryOf(kind: TextKind, id: string): TextEntry | undefined {

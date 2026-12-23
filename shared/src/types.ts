@@ -115,6 +115,13 @@ export interface EnemyDef {
   lootTable: string;
 }
 
+// tools are never traded, because a player could sell the one they need.
+export interface NpcDef {
+  locationId: string;
+  sells: string[];
+  buys: ItemType[];
+}
+
 export interface LootEntry {
   itemId: string;
   chance: number;
