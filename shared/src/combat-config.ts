@@ -19,3 +19,7 @@ export const XP_HEALTH_SHARE = 0.5;
 export const REST_MS_PER_HP = 10000;
 
 export const REGEN_MS_PER_HP = 120000;
+
+export const TECH_ATTACK_PER_MOD = 0.1;
+
+export const STASH_MS = 1800000;

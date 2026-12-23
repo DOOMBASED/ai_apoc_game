@@ -25,3 +25,4 @@ export * from "./content/encounters";
 export * from "./idle";
 export * from "./combat-config";
 export * from "./combat";
+export * from "./equipment";
