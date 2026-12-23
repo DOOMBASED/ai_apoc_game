@@ -14,6 +14,7 @@ import { activeActions, fights, players } from "../db/schema";
 import { saveHp } from "./hp";
 import { addXp, addItem } from "./grants";
 import { advanceTrip } from "./tripflow";
+import { dropStash } from "./stash";
 
 export async function settleWin(tx: Tx, playerId: number, enemyId: string): Promise<void> {
   const enemy = getEnemy(enemyId);
@@ -59,6 +60,7 @@ export async function settleFlee(tx: Tx, playerId: number): Promise<void> {
 }
 
 export async function settleLoss(tx: Tx, playerId: number): Promise<void> {
+  await dropStash(tx, playerId, Date.now());
   await tx.delete(fights).where(eq(fights.playerId, playerId));
   await tx.delete(activeActions).where(eq(activeActions.playerId, playerId));
   await saveHp(tx, playerId, 1, Date.now());
