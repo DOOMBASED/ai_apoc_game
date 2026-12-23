@@ -1,7 +1,7 @@
 import { and, eq, gte, sql } from "drizzle-orm";
 import { levelForXp } from "../../../shared/src/index";
 import type { Tx } from "../db/client";
-import { inventory, skills } from "../db/schema";
+import { inventory, players, skills } from "../db/schema";
 
 export async function addXp(tx: Tx, playerId: number, skill: string, xp: number): Promise<void> {
   await tx
@@ -31,6 +31,23 @@ export async function takeItem(tx: Tx, playerId: number, itemId: string, qty: nu
     .where(and(eq(inventory.playerId, playerId), eq(inventory.itemId, itemId), gte(inventory.qty, qty)))
     .returning({ itemId: inventory.itemId });
   return rows.length > 0;
+}
+
+// Returns false and changes nothing when the player has too few credits.
+export async function takeCredits(tx: Tx, playerId: number, amount: number): Promise<boolean> {
+  const rows = await tx
+    .update(players)
+    .set({ credits: sql`${players.credits} - ${amount}` })
+    .where(and(eq(players.id, playerId), gte(players.credits, amount)))
+    .returning({ id: players.id });
+  return rows.length > 0;
+}
+
+export async function addCredits(tx: Tx, playerId: number, amount: number): Promise<void> {
+  await tx
+    .update(players)
+    .set({ credits: sql`${players.credits} + ${amount}` })
+    .where(eq(players.id, playerId));
 }
 
 export async function inventoryMap(tx: Tx, playerId: number): Promise<Record<string, number>> {
