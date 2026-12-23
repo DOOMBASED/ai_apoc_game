@@ -4,6 +4,7 @@ import {
   critChance,
   enemyPower,
   fleeChance,
+  gearBonus,
   getEnemy,
   maxHp,
   playerDefence,
@@ -14,6 +15,7 @@ import type { Tx } from "../db/client";
 import { fights, players } from "../db/schema";
 import { saveHp } from "./hp";
 import { skillLevel } from "./grants";
+import { wornItems } from "./gear";
 
 export interface FightState {
   enemyId: string;
@@ -58,8 +60,9 @@ export async function loadFight(tx: Tx, playerId: number): Promise<FightState> {
   const agility = attributes.agility ?? 10;
 
   const playerMaxHp = maxHp(healthLevel, resilience);
-  const playerPowerVal = playerPower(attackLevel, strengthLevel, might);
-  const playerDefenceVal = playerDefence(defenceLevel, resilience);
+  const gear = gearBonus(await wornItems(tx, playerId), attributes.tech ?? 10);
+  const playerPowerVal = playerPower(attackLevel, strengthLevel, might) + gear.attack;
+  const playerDefenceVal = playerDefence(defenceLevel, resilience) + gear.defence;
   const enemyPowerVal = enemyPower(enemy);
   const critChanceVal = critChance(perception);
   const fleeChanceVal = fleeChance(agility);
