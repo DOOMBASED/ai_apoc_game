@@ -39,3 +39,9 @@ html[data-crt="on"] body { text-shadow: 0 0 4px currentColor; }
 html[data-motion="reduced"] body::after { display: none; }
 html[data-motion="reduced"] body { text-shadow: none; }
 html[data-motion="reduced"] .bar-fill { transition: none; }
+
+.map-panel { position: relative; }
+.map-marker { font: inherit; background: transparent; border: 0; color: var(--fg); text-transform: uppercase; cursor: pointer; font-size: 0.55em; padding: 2px 4px; white-space: nowrap; }
+.map-marker:disabled { color: var(--dim); cursor: not-allowed; }
+.map-marker:hover:not(:disabled) { background: var(--fg); color: var(--bg); }
+.map-marker:focus-visible { outline: 1px dashed var(--fg); }

@@ -23,9 +23,7 @@ function rateText(def: ActionDef, me: Me): string {
 export default function MainPanel({ me, serverNow, run, notify }: Props) {
   const busy = me.active !== null;
   const actionsHere = Object.entries(ACTIONS).filter(([, a]) => a.locationId === me.locationId);
-  const routes = getLocation(me.locationId)?.links ?? [];
   const start = (actionId: string) => async () => notify(...reportLines((await api.startAction.mutate({ actionId })).report));
-  const travel = (toLocationId: string) => async () => notify(...reportLines((await api.travel.mutate({ toLocationId })).report));
   const rest = async () => {
     const result = await api.rest.mutate();
     notify(...reportLines(result.report));
@@ -36,7 +34,7 @@ export default function MainPanel({ me, serverNow, run, notify }: Props) {
   return (
     <>
       <ActivePanel me={me} serverNow={serverNow} run={run} notify={notify} />
-      <MapPanel me={me} serverNow={serverNow} />
+      <MapPanel me={me} serverNow={serverNow} run={run} notify={notify} />
       <h3>Actions</h3>
       {actionsHere.map(([id, def]) => (
         <div key={id}>
@@ -49,12 +47,6 @@ export default function MainPanel({ me, serverNow, run, notify }: Props) {
           <button disabled={busy} onClick={() => void run(rest)}>Rest</button>
         </div>
       )}
-      <h3>Travel</h3>
-      {routes.map((link) => (
-        <button key={link.to} disabled={busy} onClick={() => void run(travel(link.to))}>
-          Travel to {nameOf("locations", link.to)}
-        </button>
-      ))}
     </>
   );
 }

@@ -1,11 +1,21 @@
 import { useState } from "react";
-import { MAP_ROWS, getLocation, lineCells, tripFraction } from "../../shared/src/index";
-import type { Me } from "./types";
+import { LOCATIONS, MAP_ROWS, getLocation, lineCells, nameOf, tripFraction } from "../../shared/src/index";
+import { reportLines } from "./report";
+import { api } from "./trpc";
+import type { Me, Notify, Run } from "./types";
 
-export default function MapPanel({ me, serverNow }: { me: Me; serverNow: number }) {
+export default function MapPanel({ me, serverNow, run, notify }: { me: Me; serverNow: number; run: Run; notify: Notify }) {
   const [failed, setFailed] = useState(false);
   const from = getLocation(me.locationId);
-  if (failed || !from) return null;
+  const linkedIds = new Set(from?.links.map((l) => l.to) ?? []);
+  const busy = me.active !== null;
+
+  const travel = (toLocationId: string) => async () => {
+    const result = await api.travel.mutate({ toLocationId });
+    notify(...reportLines(result.report));
+  };
+
+  if (!from) return null;
 
   const active = me.active;
   const to = active?.actionId === "travel" ? getLocation(active.targetId ?? "") : undefined;
@@ -18,13 +28,48 @@ export default function MapPanel({ me, serverNow }: { me: Me; serverNow: number 
   const left = `${((cell.x + 0.5) / (MAP_ROWS[0]?.length ?? 1)) * 100}%`;
   const top = `${((cell.y + 0.5) / MAP_ROWS.length) * 100}%`;
 
+  if (failed) {
+    return (
+      <>
+        <h3>Travel</h3>
+        {[...linkedIds].map((id) => (
+          <button key={id} disabled={busy} onClick={() => void run(travel(id))}>
+            Travel to {nameOf("locations", id)}
+          </button>
+        ))}
+      </>
+    );
+  }
+
   return (
-    <div style={{ position: "relative" }}>
+    <div className="map-panel" style={{ position: "relative" }}>
       <img src="/assets/map.webp" alt="World map" style={{ display: "block", width: "100%" }} onError={() => setFailed(true)} />
       <div
         aria-hidden="true"
         style={{ position: "absolute", left, top, width: 14, height: 14, borderRadius: "50%", background: "var(--warn)", transform: "translate(-50%, -50%)" }}
       />
+      {Object.entries(LOCATIONS).map(([id, loc]) => {
+        const linked = linkedIds.has(id);
+        const isPlayer = id === me.locationId;
+        return (
+          <button
+            key={id}
+            className="map-marker"
+            aria-label={`Travel to ${nameOf("locations", id)}`}
+            disabled={!linked || busy}
+            style={{
+              position: "absolute",
+              left: `${((loc.x + 0.5) / MAP_ROWS[0].length) * 100}%`,
+              top: `${((loc.y + 0.5) / MAP_ROWS.length) * 100}%`,
+              transform: "translate(-50%, -50%)",
+              ...(isPlayer ? { color: "var(--warn)" } : {}),
+            }}
+            onClick={() => void run(travel(id))}
+          >
+            {nameOf("locations", id)}
+          </button>
+        );
+      })}
     </div>
   );
 }
