@@ -1,6 +1,6 @@
 import { describe, test, expect } from "vitest";
 import type { ItemStack, LootEntry } from "./types";
-import { maxHp, playerPower, playerDefence, enemyPower, fleeChance, healAmount, critChance, damage, heal, rollLoot } from "./combat";
+import { maxHp, playerPower, playerDefence, enemyPower, fleeChance, healAmount, critChance, damage, heal, rollLoot, restDurationMs } from "./combat";
 
 describe("maxHp", () => {
   test("maxHp(1, 10) === 20", () => {
@@ -164,5 +164,19 @@ describe("rollLoot", () => {
     const result = rollLoot(entries, rolls);
     expect(result[0].qty).toBe(3);
     expect(result[1].qty).toBe(3);
+  });
+});
+
+describe("restDurationMs", () => {
+  test("full-hp player rests 0 ms", () => {
+    expect(restDurationMs(100, 100)).toBe(0);
+  });
+
+  test("missing 5 hp rests 50000 ms", () => {
+    expect(restDurationMs(95, 100)).toBe(50000);
+  });
+
+  test("hp above maxHp rests 0 ms", () => {
+    expect(restDurationMs(110, 100)).toBe(0);
   });
 });

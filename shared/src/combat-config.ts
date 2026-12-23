@@ -15,3 +15,5 @@ export const CRIT_MULTIPLIER = 2;
 export const FLEE_DELAY_MS = 5000;
 export const XP_DEFENCE_SHARE = 0.5;
 export const XP_HEALTH_SHARE = 0.5;
+
+export const REST_MS_PER_HP = 10000;

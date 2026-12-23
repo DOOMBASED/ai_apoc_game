@@ -18,6 +18,7 @@ import {
   MIN_POWER,
   XP_DEFENCE_SHARE,
   XP_HEALTH_SHARE,
+  REST_MS_PER_HP,
 } from "./combat-config";
 
 export function maxHp(healthLevel: number, resilience: number): number {
@@ -86,4 +87,8 @@ export function rollLoot(entries: LootEntry[], rolls: number[][]): ItemStack[] {
     }
   }
   return result;
+}
+
+export function restDurationMs(hp: number, maxHp: number): number {
+  return Math.max(0, maxHp - hp) * REST_MS_PER_HP;
 }
