@@ -1,10 +1,10 @@
 import { randomUUID } from "node:crypto";
 import { TRPCError } from "@trpc/server";
-import { eq } from "drizzle-orm";
+import { and, eq, gt } from "drizzle-orm";
 import { z } from "zod";
 import { START_LOCATION, STARTER_ITEMS, levelForXp, maxHp, validatePointBuy } from "../../../shared/src/index";
 import { db } from "../db/client";
-import { activeActions, fights, inventory, players, skills } from "../db/schema";
+import { activeActions, equipment, fights, inventory, players, skills, stashes } from "../db/schema";
 import { addItem } from "../game/grants";
 import { currentHp } from "../game/hp";
 import { settleIdle } from "../game/idle";
@@ -42,11 +42,13 @@ export const characterProcedures = {
     // Read again: settling can move the player.
     const [player] = await db.select().from(players).where(eq(players.id, id));
     if (!player) throw new TRPCError({ code: "NOT_FOUND" });
-    const [skillRows, items, [active], [fightRow]] = await Promise.all([
+    const [skillRows, items, [active], [fightRow], worn, dropped] = await Promise.all([
       db.select().from(skills).where(eq(skills.playerId, id)),
       db.select().from(inventory).where(eq(inventory.playerId, id)),
       db.select().from(activeActions).where(eq(activeActions.playerId, id)),
       db.select().from(fights).where(eq(fights.playerId, id)),
+      db.select().from(equipment).where(eq(equipment.playerId, id)),
+      db.select().from(stashes).where(and(eq(stashes.playerId, id), gt(stashes.expiresAt, now))),
     ]);
     return {
       name: player.name,
@@ -58,6 +60,8 @@ export const characterProcedures = {
       maxHp: maxHp(levelForXp(skillRows.find((s) => s.skill === "health")?.xp ?? 0), player.attributes.resilience ?? 10),
       skills: skillRows.map((s) => ({ skill: s.skill, xp: s.xp, level: levelForXp(s.xp) })),
       inventory: items.filter((i) => i.qty > 0).map((i) => ({ itemId: i.itemId, qty: i.qty })),
+      equipment: worn.map((w) => ({ slot: w.slot, itemId: w.itemId })),
+      stashes: dropped.map((s) => ({ id: s.id, locationId: s.locationId, expiresAt: s.expiresAt })),
       fight: fightRow ? { enemyId: fightRow.enemyId, enemyHp: fightRow.enemyHp } : null,
       active: active
         ? {
