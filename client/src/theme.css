@@ -24,8 +24,6 @@ summary { text-transform: uppercase; cursor: pointer; }
 * { scrollbar-width: thin; scrollbar-color: var(--dim) var(--panel); }
 
 .panel { border: 1px solid var(--dim); background: var(--panel); padding: 8px 12px; margin-bottom: 12px; }
-.stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; align-items: start; }
-@media (max-width: 699px) { .stats { grid-template-columns: 1fr; } }
 .rate { color: var(--dim); margin-left: 8px; }
 .log { max-height: 6em; overflow-y: auto; }
 .error { color: var(--warn); }
