@@ -16,5 +16,6 @@ export function reportLines(report: Me["report"]): string[] {
   if (report.stop === "stopped") lines.push("Stopped.");
   if (report.event === "arrived") lines.push(`You arrive at ${nameOf("locations", report.placeId ?? "")}.`);
   if (report.event === "rested") lines.push("You finish resting.");
+  if (report.event === "fight") lines.push("You are ambushed!");
   return lines;
 }
