@@ -25,6 +25,10 @@ export default function MainPanel({ me, serverNow, run, notify }: Props) {
   const routes = getLocation(me.locationId)?.links ?? [];
   const start = (actionId: string) => async () => notify(...reportLines((await api.startAction.mutate({ actionId })).report));
   const travel = (toLocationId: string) => async () => notify(...reportLines((await api.travel.mutate({ toLocationId })).report));
+  const rest = async () => {
+    const result = await api.rest.mutate();
+    notify(...reportLines(result.report));
+  };
 
   if (me.fight) return <FightPanel me={me} fight={me.fight} run={run} notify={notify} />;
 
@@ -38,6 +42,11 @@ export default function MainPanel({ me, serverNow, run, notify }: Props) {
           <span className="rate">{rateText(def, me)}</span>
         </div>
       ))}
+      {getLocation(me.locationId)?.type === "town" && me.hp < me.maxHp && (
+        <div>
+          <button disabled={busy} onClick={() => void run(rest)}>Rest</button>
+        </div>
+      )}
       <h3>Travel</h3>
       {routes.map((link) => (
         <button key={link.to} disabled={busy} onClick={() => void run(travel(link.to))}>

@@ -40,6 +40,15 @@ export default function ActivePanel({ me, serverNow, run, notify }: Props) {
 
   const secondsLeft = Math.max(0, Math.ceil((active.endsAt - serverNow) / 1000));
 
+  if (active.actionId === "rest") {
+    return (
+      <div>
+        <p>Resting: {secondsLeft}s left</p>
+        <Bar fraction={(serverNow - active.startedAt) / (active.endsAt - active.startedAt)} label="Resting" />
+      </div>
+    );
+  }
+
   if (active.actionId === "travel") {
     const label = `Travelling to ${nameOf("locations", active.targetId ?? "")}`;
     return (

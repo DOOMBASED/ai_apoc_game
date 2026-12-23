@@ -6,6 +6,7 @@ function statusFor(me: Me | null, serverNow: number): string {
   const active = me?.active;
   if (!active) return "";
   if (active.pending) return "Choose!";
+  if (active.actionId === "rest") return "Resting";
   const elapsed = Math.max(0, serverNow - active.startedAt);
   if (active.actionId === "travel") {
     return `[${Math.round(tripFraction(active.legMs, active.leg, elapsed) * 100)}%] Travelling`;
