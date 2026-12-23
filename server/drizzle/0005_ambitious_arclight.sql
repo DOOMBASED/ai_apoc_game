@@ -1,0 +1,1 @@
+ALTER TABLE "players" ADD COLUMN "credits" bigint DEFAULT 0 NOT NULL;

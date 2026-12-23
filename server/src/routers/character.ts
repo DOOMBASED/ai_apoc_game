@@ -56,6 +56,7 @@ export const characterProcedures = {
       report,
       locationId: player.locationId,
       attributes: player.attributes,
+      credits: player.credits,
       hp: await db.transaction((tx) => currentHp(tx, player.id, now)),
       maxHp: maxHp(levelForXp(skillRows.find((s) => s.skill === "health")?.xp ?? 0), player.attributes.resilience ?? 10),
       skills: skillRows.map((s) => ({ skill: s.skill, xp: s.xp, level: levelForXp(s.xp) })),

@@ -11,6 +11,7 @@ export const players = pgTable("players", {
   hpUpdatedAt: bigint("hp_updated_at", { mode: "number" }).notNull().default(0),
   // When the server last settled this player. The offline limit counts from here.
   lastSeenAt: bigint("last_seen_at", { mode: "number" }).notNull().default(0),
+  credits: bigint("credits", { mode: "number" }).notNull().default(0),
 });
 
 export const skills = pgTable(
