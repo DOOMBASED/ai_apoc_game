@@ -2,11 +2,9 @@ import { attributeModifier } from "./attributes";
 import type { ItemStack, LootEntry } from "./types";
 import {
   BASE_MAX_HP,
-  CRIT_MULTIPLIER,
   CRIT_MAX,
   CRIT_PER_PERCEPTION_MOD,
   FLEE_BASE,
-  FLEE_DELAY_MS,
   FLEE_MAX,
   FLEE_MIN,
   FLEE_PER_AGILITY_MOD,
@@ -16,8 +14,6 @@ import {
   MIN_HEAL,
   MIN_MAX_HP,
   MIN_POWER,
-  XP_DEFENCE_SHARE,
-  XP_HEALTH_SHARE,
   REST_MS_PER_HP,
   REGEN_MS_PER_HP,
 } from "./combat-config";
@@ -40,23 +36,6 @@ export function playerDefence(defenceLevel: number, resilience: number): number 
 export function enemyPower(enemy: { attack: number; strength: number }): number {
   return enemy.attack + enemy.strength;
 }
-
-export {
-  CRIT_MULTIPLIER,
-  CRIT_MAX,
-  CRIT_PER_PERCEPTION_MOD,
-  FLEE_BASE,
-  FLEE_DELAY_MS,
-  FLEE_MAX,
-  FLEE_MIN,
-  FLEE_PER_AGILITY_MOD,
-  HEAL_PER_INTELLECT_MOD,
-  MIN_HEAL,
-  MIN_POWER,
-  XP_DEFENCE_SHARE,
-  XP_HEALTH_SHARE,
-  REGEN_MS_PER_HP,
-};
 
 export function fleeChance(agility: number): number {
   return Math.min(FLEE_MAX, Math.max(FLEE_MIN, FLEE_BASE + FLEE_PER_AGILITY_MOD * attributeModifier(agility)));

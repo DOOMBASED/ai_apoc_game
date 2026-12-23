@@ -61,7 +61,7 @@ export default function MapPanel({ me, serverNow, run, notify }: { me: Me; serve
               position: "absolute",
               left: `${((loc.x + 0.5) / MAP_ROWS[0].length) * 100}%`,
               top: `${((loc.y + 0.5) / MAP_ROWS.length) * 100}%`,
-              transform: "translate(-50%, -50%)",
+              transform: "translate(-50%, 60%)",
               ...(isPlayer ? { color: "var(--warn)" } : {}),
             }}
             onClick={() => void run(travel(id))}

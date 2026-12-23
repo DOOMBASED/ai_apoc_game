@@ -21,7 +21,7 @@ export function useTabTitle(me: Me | null, serverNow: number): void {
   const stopped = useRef(false);
   useEffect(() => {
     const active = me?.active;
-    const running = !!active && active.actionId !== "travel";
+    const running = !!active && active.actionId !== "travel" && active.actionId !== "rest";
     if (wasRunning.current && !active && document.hidden) stopped.current = true;
     if (!document.hidden || active) stopped.current = false;
     wasRunning.current = running;

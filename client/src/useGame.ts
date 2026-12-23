@@ -74,5 +74,13 @@ export function useGame() {
       });
   }, [due, now, load]);
 
+  // Reload every 30 seconds while hp is regenerating, so the bar stays current.
+  const healing = !!me && !me.fight && me.hp < me.maxHp;
+  useEffect(() => {
+    if (!healing) return;
+    const id = setInterval(() => load().catch(fail), 30000);
+    return () => clearInterval(id);
+  }, [healing, load]);
+
   return { me, log, error, serverNow, run, notify };
 }

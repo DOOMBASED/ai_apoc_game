@@ -105,8 +105,9 @@ export const actionProcedures = {
       const healthLevel = await skillLevel(tx, playerId, "health");
       const maxHpVal = maxHp(healthLevel, player.attributes.resilience ?? 10);
       const now = Date.now();
-      if (await currentHp(tx, playerId, now) >= maxHpVal) throw new TRPCError({ code: "BAD_REQUEST", message: "Already at full hp" });
-      await begin(tx, { playerId, actionId: "rest", targetId: null, startedAt: now, endsAt: now + restDurationMs(player.hp, maxHpVal), trip: null });
+      const hp = await currentHp(tx, playerId, now);
+      if (hp >= maxHpVal) throw new TRPCError({ code: "BAD_REQUEST", message: "Already at full hp" });
+      await begin(tx, { playerId, actionId: "rest", targetId: null, startedAt: now, endsAt: now + restDurationMs(hp, maxHpVal), trip: null });
       return { report };
     });
   }),
