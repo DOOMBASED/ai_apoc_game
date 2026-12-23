@@ -4,6 +4,7 @@ import { getEncounter, getLocation, getEnemy } from "../../../shared/src/index";
 import type { Tx } from "../db/client";
 import { activeActions, fights, players } from "../db/schema";
 import { addXp } from "./grants";
+import { currentHp, saveHp } from "./hp";
 
 export type ActiveRow = typeof activeActions.$inferSelect;
 
@@ -27,6 +28,8 @@ export async function finishLeg(tx: Tx, playerId: number, active: ActiveRow) {
     const enemyId = encounter?.kind === "ambush" ? encounter.enemyId : undefined;
     const enemy = enemyId ? getEnemy(enemyId) : undefined;
     if (enemyId && enemy) {
+      const now = Date.now();
+      await saveHp(tx, playerId, await currentHp(tx, playerId, now), now);
       await tx.insert(fights).values({ playerId, enemyId, enemyHp: enemy.hp }).onConflictDoNothing();
     }
     await tx

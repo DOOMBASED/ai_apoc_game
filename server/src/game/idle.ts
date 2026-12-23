@@ -5,6 +5,7 @@ import type { ActionDef, IdleReport } from "../../../shared/src/index";
 import type { Tx } from "../db/client";
 import { activeActions, players } from "../db/schema";
 import { addItem, addXp, inventoryMap, skillLevel, takeItem } from "./grants";
+import { saveHp } from "./hp";
 import { finishLeg } from "./travel";
 import type { ActiveRow } from "./travel";
 
@@ -23,7 +24,7 @@ export async function settleIdle(tx: Tx, playerId: number, now: number): Promise
       const healthLevel = await skillLevel(tx, playerId, "health");
       const maxHpVal = maxHp(healthLevel, player.attributes.resilience ?? 10);
       await tx.delete(activeActions).where(eq(activeActions.playerId, playerId));
-      await tx.update(players).set({ hp: maxHpVal }).where(eq(players.id, playerId));
+      await saveHp(tx, playerId, maxHpVal, now);
       report.event = "rested";
     }
   }

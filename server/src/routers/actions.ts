@@ -18,6 +18,7 @@ import { db } from "../db/client";
 import type { Tx } from "../db/client";
 import { activeActions, encounterLog, fights, players } from "../db/schema";
 import { addItem, addXp, inventoryMap, skillLevel, takeItem } from "../game/grants";
+import { currentHp } from "../game/hp";
 import { settleIdle } from "../game/idle";
 import { advanceTrip } from "../game/tripflow";
 import type { ActiveRow } from "../game/travel";
@@ -103,8 +104,8 @@ export const actionProcedures = {
       if (getLocation(player.locationId)?.type !== "town") throw new TRPCError({ code: "BAD_REQUEST", message: "Must be in town" });
       const healthLevel = await skillLevel(tx, playerId, "health");
       const maxHpVal = maxHp(healthLevel, player.attributes.resilience ?? 10);
-      if (player.hp >= maxHpVal) throw new TRPCError({ code: "BAD_REQUEST", message: "Already at full hp" });
       const now = Date.now();
+      if (await currentHp(tx, playerId, now) >= maxHpVal) throw new TRPCError({ code: "BAD_REQUEST", message: "Already at full hp" });
       await begin(tx, { playerId, actionId: "rest", targetId: null, startedAt: now, endsAt: now + restDurationMs(player.hp, maxHpVal), trip: null });
       return { report };
     });
