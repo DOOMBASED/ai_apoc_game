@@ -30,7 +30,7 @@ export default function GamePanel({ me, serverNow, run, notify, log }: Props) {
       ) : (
         <>
           <section className="panel area-map"><MapPanel me={me} serverNow={serverNow} run={run} notify={notify} /></section>
-          <section className="panel area-main"><MainPanel me={me} serverNow={serverNow} run={run} notify={notify} /></section>
+          <section className="panel area-main"><MainPanel key={me.locationId} me={me} serverNow={serverNow} run={run} notify={notify} /></section>
         </>
       )}
       <section className="panel area-log"><LogPanel lines={log} typed={settings.typed && !settings.reduceMotion} /></section>

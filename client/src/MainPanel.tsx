@@ -1,6 +1,8 @@
-import { ACTIONS, gatherDurationMs, getLocation, getSkill, nameOf, ratesPerHour } from "../../shared/src/index";
+import { useState } from "react";
+import { ACTIONS, gatherDurationMs, getLocation, getSkill, nameOf, npcsAt, ratesPerHour } from "../../shared/src/index";
 import type { ActionDef } from "../../shared/src/index";
 import ActivePanel from "./ActivePanel";
+import ShopPanel from "./ShopPanel";
 import StashNotice from "./StashNotice";
 import { reportLines } from "./report";
 import { api } from "./trpc";
@@ -20,6 +22,7 @@ function rateText(def: ActionDef, me: Me): string {
 }
 
 export default function MainPanel({ me, serverNow, run, notify }: Props) {
+  const [openNpcId, setOpenNpcId] = useState<string | null>(null);
   const busy = me.active !== null;
   const actionsHere = Object.entries(ACTIONS).filter(([, a]) => a.locationId === me.locationId);
   const start = (actionId: string) => async () => notify(...reportLines((await api.startAction.mutate({ actionId })).report));
@@ -28,21 +31,42 @@ export default function MainPanel({ me, serverNow, run, notify }: Props) {
     notify(...reportLines(result.report));
   };
 
+  const travelling = me.active?.actionId === "travel";
+
   return (
     <>
-      <ActivePanel me={me} serverNow={serverNow} run={run} notify={notify} />
-      <StashNotice me={me} serverNow={serverNow} run={run} notify={notify} />
-      <h3>Actions</h3>
-      {actionsHere.map(([id, def]) => (
-        <div key={id}>
-          <button disabled={busy} onClick={() => void run(start(id))}>{nameOf("actions", id)}</button>
-          <span className="rate">{rateText(def, me)}</span>
-        </div>
-      ))}
-      {getLocation(me.locationId)?.type === "town" && me.hp < me.maxHp && (
-        <div>
-          <button disabled={busy} onClick={() => void run(rest)}>Rest</button>
-        </div>
+      {openNpcId !== null && !travelling ? (
+        <>
+          <ActivePanel me={me} serverNow={serverNow} run={run} notify={notify} />
+          <ShopPanel me={me} npcId={openNpcId} run={run} notify={notify} onLeave={() => setOpenNpcId(null)} />
+        </>
+      ) : (
+        <>
+          <ActivePanel me={me} serverNow={serverNow} run={run} notify={notify} />
+          <StashNotice me={me} serverNow={serverNow} run={run} notify={notify} />
+          <h3>Actions</h3>
+          {actionsHere.map(([id, def]) => (
+            <div key={id}>
+              <button disabled={busy} onClick={() => void run(start(id))}>{nameOf("actions", id)}</button>
+              <span className="rate">{rateText(def, me)}</span>
+            </div>
+          ))}
+          {getLocation(me.locationId)?.type === "town" && me.hp < me.maxHp && (
+            <div>
+              <button disabled={busy} onClick={() => void run(rest)}>Rest</button>
+            </div>
+          )}
+          {npcsAt(me.locationId).length > 0 && (
+            <>
+              <h3>People</h3>
+              {npcsAt(me.locationId).map((npcId) => (
+                <div key={npcId}>
+                  <button disabled={travelling} onClick={() => setOpenNpcId(npcId)}>Talk to {nameOf("npcs", npcId)}</button>
+                </div>
+              ))}
+            </>
+          )}
+        </>
       )}
     </>
   );
