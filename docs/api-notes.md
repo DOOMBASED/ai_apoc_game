@@ -4,8 +4,8 @@ Prompts name the sections to read. Read only those.
 
 ## Where things live
 - shared/src: types.ts (all shared types), content/*.ts (registries), text.ts (names), theme.ts (setting words and boot lines), start.ts, lookup.ts, validate.ts, xp.ts, attributes.ts, timing.ts, requirements.ts, world.ts (routes), trip.ts (planTrip), choices.ts (resolveChoice), idle.ts (planCycles, IdleReport, ratesPerHour), combat.ts (stat formulas, damage, loot, rest and regeneration), combat-config.ts (every combat tuning number), equipment.ts (slots, bonuses, death drops).
-- server/src: trpc.ts (context, authedProcedure), router.ts (merges the routers), routers/character.ts (createCharacter, me), routers/actions.ts (startAction, travel, stopAction, rest, resolveEncounter and the helpers begin, settled, lockActive), routers/combat.ts (attack, flee, eat), routers/items.ts (useItem), routers/equipment.ts (equip, unequip, recoverStash), game/idle.ts (settleIdle), game/travel.ts (finishLeg, arrive), game/grants.ts (addXp, addItem, takeItem, inventoryMap, skillXp, skillLevel), game/fight.ts (nextFight), game/fightstate.ts (loadFight, saveFight), game/settle.ts (settleWin, settleLoss, settleFlee), game/tripflow.ts (advanceTrip), game/hp.ts (currentHp, saveHp), game/gear.ts (wornItems, takeOff), game/stash.ts (dropStash, collectStashes), db/schema.ts (tables), db/client.ts.
-- client/src: App.tsx, useGame.ts (player, log, server clock, reload), GamePanel.tsx (layout), TopBar.tsx, MainPanel.tsx (actions, rest), MapPanel.tsx (map, travel), FightPanel.tsx (fight screen), ActivePanel.tsx, LogPanel.tsx, CharacterPanel.tsx (attributes, skills, inventory, Use button), SettingsPanel.tsx, settings.ts, report.ts (log lines), useTabTitle.ts, Bar.tsx, BootScreen.tsx, theme.css (colors, shared styles), layout.css (screen grid), stats.css (skill and inventory grids), trpc.ts, types.ts (Me, Run, Notify), CreateCharacter.tsx, GearPanel.tsx (worn items, Equip button) and StashNotice.tsx (dropped items). Browser test: client/e2e/start.spec.ts.
+- server/src: trpc.ts (context, authedProcedure), router.ts (merges the routers), routers/character.ts (createCharacter, me), routers/actions.ts (startAction, travel, stopAction, rest, resolveEncounter and the helpers begin, settled, lockActive), routers/combat.ts (attack, flee, eat), routers/items.ts (useItem), routers/equipment.ts (equip, unequip, recoverStash), routers/shop.ts (buyItem, sellItem), game/ready.ts (settleOutsideFight, settleInPlace), game/gear.ts (wornItems, takeOff), game/stash.ts (dropStash, collectStashes), game/idle.ts (settleIdle), game/travel.ts (finishLeg, arrive), game/grants.ts (addXp, addItem, takeItem, addCredits, takeCredits, inventoryMap, skillXp, skillLevel), game/fight.ts (nextFight), game/fightstate.ts (loadFight, saveFight), game/settle.ts (settleWin, settleLoss, settleFlee), game/tripflow.ts (advanceTrip), game/hp.ts (currentHp, saveHp), equipment.ts (slotOf, gearBonus, droppedOnDeath, stashPlace) and shop.ts (buyPrice, sellPrice, npcsAt), db/schema.ts (tables), db/client.ts.
+- client/src: App.tsx, useGame.ts (player, log, server clock, reload), GamePanel.tsx (layout), TopBar.tsx, MainPanel.tsx (actions, rest), MapPanel.tsx (map, travel), FightPanel.tsx (fight screen), ActivePanel.tsx, LogPanel.tsx, CharacterPanel.tsx (attributes, skills, inventory, Use button), SettingsPanel.tsx, settings.ts, report.ts (log lines), useTabTitle.ts, Bar.tsx, BootScreen.tsx, theme.css (colors, shared styles), layout.css (screen grid), stats.css (skill and inventory grids), trpc.ts, types.ts (Me, Run, Notify), CreateCharacter.tsx, GearPanel.tsx (worn items, Equip button), StashNotice.tsx (dropped items) and ShopPanel.tsx (buy and sell, opened from MainPanel). Browser test: client/e2e/start.spec.ts.
 
 ## Idle loop
 - settleIdle(tx, playerId, now) locks the player row, grants finished cycles, finishes a travel leg or a rest, sets players.lastSeenAt and returns an IdleReport.
@@ -31,7 +31,7 @@ Prompts name the sections to read. Read only those.
 - Registries are in content/*.ts and use registry<Type>()({ ... }). Their ids are literal types, for example SkillId.
 - Display names are only in text.ts; setting words are only in theme.ts.
 - To add content: add the registry entry, add its entry in text.ts (the compiler requires it), run npm test (validate.test.ts finds broken references).
-- Look up content by a string id with getAction, getItem, getLocation, getSkill, getEncounter, getTerrain, getEnemy or getLootTable. They return undefined for unknown ids. Never index a registry with a string.
+- Look up content by a string id with getAction, getItem, getLocation, getSkill, getEncounter, getTerrain, getEnemy, getLootTable or getNpc. They return undefined for unknown ids. Never index a registry with a string.
 - EncounterDef.enemyId is optional; only ambushes have it.
 - Recipes are actions that have inputs. Travel uses the links in a location entry.
 - shared/src holds pure functions and data only: no imports from server or client, no database, no Date.now(). Pass the time and random numbers in as arguments.
@@ -73,6 +73,14 @@ Prompts name the sections to read. Read only those.
 - gearBonus(itemIds, tech) adds up attack and defence. Tech changes the attack total by TECH_ATTACK_PER_MOD per modifier point; defence is flat. loadFight adds the result to playerPower and playerDefence.
 - settleLoss calls dropStash before it deletes the trip. Everything carried and worn, except tools, goes into a stashes row at stashPlace(from, to) for STASH_MS. Each defeat makes its own stash.
 - collectStashes gives back every stash at the player's location. The items go to the inventory, not back into the slots. me returns only stashes that have not expired.
+
+## Credits and shops
+- The balance is players.credits. Change it only with addCredits and takeCredits. A defeat does not touch it.
+- NPCs are in content/npcs.ts: locationId, sells (item ids) and buys (item types). Tools are never traded.
+- buyPrice and sellPrice (shared/src/shop.ts) set every price from the item value, with BUY_RATE and SELL_RATE. The server and the client both use them. The client never sends a price.
+- buyItem and sellItem (routers/shop.ts) call settleInPlace, check the place, take the payment or the items, then give the other side. They refuse by throwing, so the transaction undoes everything.
+- shop.test.ts fails when a recipe can turn shop-bought materials into a profit. Run it after changing values, recipes or rates.
+- New NPC: add it to content/npcs.ts and add its name to text.ts.
 
 ## Debugging
 - When a value arrives empty or wrong, add temporary logs where it is set, sent and read, and report them before changing code. Remove the logs once the cause is fixed.
