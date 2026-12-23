@@ -45,3 +45,4 @@ html[data-motion="reduced"] .bar-fill { transition: none; }
 .map-marker:disabled { color: var(--dim); cursor: not-allowed; }
 .map-marker:hover:not(:disabled) { background: var(--fg); color: var(--bg); }
 .map-marker:focus-visible { outline: 1px dashed var(--fg); }
+* { scrollbar-width: thin; scrollbar-color: var(--dim) var(--panel); }
