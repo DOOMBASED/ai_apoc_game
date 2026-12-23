@@ -34,7 +34,7 @@ export default function GamePanel({ me, serverNow, run, notify, log }: Props) {
         </>
       )}
       <section className="panel area-log"><LogPanel lines={log} typed={settings.typed && !settings.reduceMotion} /></section>
-      <section className="panel area-stats"><CharacterPanel me={me} /></section>
+      <section className="panel area-stats"><CharacterPanel me={me} run={run} notify={notify} /></section>
     </div>
   );
 }

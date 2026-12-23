@@ -1,11 +1,18 @@
-import { ATTRIBUTE_IDS, SKILLS, SKILL_IDS, attributeModifier, levelForXp, nameOf } from "../../shared/src/index";
+import { ATTRIBUTE_IDS, SKILLS, SKILL_IDS, attributeModifier, getItem, levelForXp, nameOf } from "../../shared/src/index";
 import "./stats.css";
-import type { Me } from "./types";
+import { reportLines } from "./report";
+import { api } from "./trpc";
+import type { Me, Run, Notify } from "./types";
 
 const GROUPS = ["gathering", "artisan", "support", "combat"] as const;
 
-export default function CharacterPanel({ me }: { me: Me }) {
+export default function CharacterPanel({ me, run, notify }: { me: Me; run: Run; notify: Notify }) {
   const xpBySkill: Record<string, number> = Object.fromEntries(me.skills.map((s) => [s.skill, s.xp]));
+  const canUse = !me.fight && me.active?.actionId !== "rest" && me.hp < me.maxHp;
+  const consume = (itemId: string) => async () => {
+    const result = await api.useItem.mutate({ itemId });
+    notify(...reportLines(result.report), `You use ${nameOf("items", itemId)} and recover ${result.healed} HP.`);
+  };
   return (
     <>
       <h3>Attributes</h3>
@@ -38,6 +45,9 @@ export default function CharacterPanel({ me }: { me: Me }) {
         {me.inventory.map((i) => (
           <li key={i.itemId}>
             <div>{nameOf("items", i.itemId)} x{i.qty}</div>
+            {getItem(i.itemId)?.heal && !me.fight ? (
+              <button aria-label={`Use ${nameOf("items", i.itemId)}`} disabled={!canUse} onClick={() => void run(consume(i.itemId))}>Use</button>
+            ) : null}
           </li>
         ))}
       </ul>
