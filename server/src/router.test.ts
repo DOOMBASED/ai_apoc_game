@@ -45,4 +45,8 @@ describe("auth guard", () => {
   it("rejects useItem without a player", async () => {
     await expect(anonymous.useItem({ itemId: "ration_pack" })).rejects.toMatchObject({ code: "UNAUTHORIZED" });
   });
+
+  it("rejects sellItem without a player", async () => {
+    await expect(anonymous.sellItem({ npcId: "field_medic", itemId: "ration_pack", qty: 1 })).rejects.toMatchObject({ code: "UNAUTHORIZED" });
+  });
 });
