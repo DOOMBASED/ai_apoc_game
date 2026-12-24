@@ -49,5 +49,6 @@
 - Never change files with sed -i, tee, a redirect or a script, in either mode, unless the task says to.
 - To change an existing file, use its exact current text as old_text, without line numbers. Never recreate the file.
 - If an edit or a fix fails twice, stop and report the exact error.
+- When a test fails, first find out which side is wrong. The rules, data and expected values given in the task are right. Correct your own code or your own test, never a rule, existing content data or a given value. If the task contradicts itself, stop and ask.
 - Keep thinking short. Do not draft code, count spaces or re-decide the mode. Choose the simplest approach.
 - At 80% context, finish the current step, then stop and tell the user what is left.
