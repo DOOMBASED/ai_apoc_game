@@ -1,8 +1,9 @@
 import { TRPCError } from "@trpc/server";
 import { and, eq } from "drizzle-orm";
 import { z } from "zod";
-import { acceptProblem, dayKey, getNpc, getQuest, liveQuests } from "../../../shared/src/index";
+import { acceptProblem, dayKey, getNpc, getQuest, goalsMet, liveQuests } from "../../../shared/src/index";
 import { db } from "../db/client";
+import { inventoryMap, giveReward, takeItem } from "../game/grants";
 import { loadQuests } from "../game/progress";
 import { settleInPlace, settleOutsideFight } from "../game/ready";
 import { playerQuests } from "../db/schema";
@@ -70,6 +71,45 @@ export const questProcedures = {
           .update(playerQuests)
           .set({ status: "dropped", progress: quest.progress })
           .where(and(eq(playerQuests.playerId, playerId), eq(playerQuests.questId, input.questId)));
+
+        return { report };
+      });
+    }),
+
+  turnInQuest: authedProcedure
+    .input(z.object({ questId: z.string() }))
+    .mutation(async ({ ctx, input }) => {
+      const quest = getQuest(input.questId);
+      if (!quest) throw reject("Unknown quest");
+
+      return db.transaction(async (tx) => {
+        const playerId = ctx.player.id;
+        const { report, player } = await settleInPlace(tx, playerId);
+        const npc = getNpc(quest.npcId);
+        if (!npc || player.locationId !== npc.locationId) throw reject("They are not here");
+
+        const rows = await loadQuests(tx, playerId);
+        const today = dayKey(Date.now());
+        const live = liveQuests(rows, today);
+        const row = live.find((r) => r.questId === input.questId);
+        if (!row || row.status !== "active") throw reject("That quest is not active");
+
+        const inv = await inventoryMap(tx, playerId);
+        if (!goalsMet(input.questId, row.progress, inv)) throw reject("Not finished yet");
+
+        for (const goal of quest.goals) {
+          if (goal.kind === "bring" && goal.id) {
+            const ok = await takeItem(tx, playerId, goal.id, goal.count);
+            if (!ok) throw reject("Not finished yet");
+          }
+        }
+
+        await tx
+          .update(playerQuests)
+          .set({ status: "done", progress: row.progress })
+          .where(and(eq(playerQuests.playerId, playerId), eq(playerQuests.questId, input.questId)));
+
+        await giveReward(tx, playerId, quest.reward);
 
         return { report };
       });

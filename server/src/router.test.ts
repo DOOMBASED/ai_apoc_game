@@ -58,8 +58,9 @@ describe("auth guard", () => {
     await expect(anonymous.buyItem({ npcId: "field_medic", itemId: "ration_pack", qty: 1 })).rejects.toMatchObject({ code: "UNAUTHORIZED" });
   });
 
-  it("rejects acceptQuest and dropQuest without a player", async () => {
+  it("rejects acceptQuest, dropQuest and turnInQuest without a player", async () => {
     await expect(anonymous.acceptQuest({ questId: "scrap_run" })).rejects.toMatchObject({ code: "UNAUTHORIZED" });
     await expect(anonymous.dropQuest({ questId: "scrap_run" })).rejects.toMatchObject({ code: "UNAUTHORIZED" });
+    await expect(anonymous.turnInQuest({ questId: "scrap_run" })).rejects.toMatchObject({ code: "UNAUTHORIZED" });
   });
 });
