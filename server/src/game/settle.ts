@@ -15,8 +15,9 @@ import { saveHp } from "./hp";
 import { addXp, addItem } from "./grants";
 import { advanceTrip } from "./tripflow";
 import { dropStash } from "./stash";
+import { recordEvents } from "./progress";
 
-export async function settleWin(tx: Tx, playerId: number, enemyId: string): Promise<void> {
+export async function settleWin(tx: Tx, playerId: number, enemyId: string): Promise<string[]> {
   const enemy = getEnemy(enemyId);
   if (!enemy) {
     throw new TRPCError({ code: "INTERNAL_SERVER_ERROR", message: `Enemy "${enemyId}" not found` });
@@ -41,10 +42,14 @@ export async function settleWin(tx: Tx, playerId: number, enemyId: string): Prom
   await addXp(tx, playerId, "defence", Math.ceil(enemy.hp * XP_DEFENCE_SHARE));
   await addXp(tx, playerId, "health", Math.ceil(enemy.hp * XP_HEALTH_SHARE));
 
+  const achievements = await recordEvents(tx, playerId, [{ kind: "defeat", id: enemyId, qty: 1 }], Date.now());
+
   const [action] = await tx.select().from(activeActions).where(eq(activeActions.playerId, playerId));
   if (action && action.trip) {
     await advanceTrip(tx, playerId, action.trip, 0);
   }
+
+  return achievements;
 }
 
 export async function settleFlee(tx: Tx, playerId: number): Promise<void> {

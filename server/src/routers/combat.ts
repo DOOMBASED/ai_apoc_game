@@ -59,9 +59,10 @@ export const combatProcedures = {
       const fight = await loadFight(tx, playerId);
       const result = nextFight(fight.input, { type: "attack" }, newRolls());
       await saveFight(tx, playerId, { playerHp: result.playerHp, enemyHp: result.enemyHp });
-      if (result.outcome === "won") await settleWin(tx, playerId, fight.enemyId);
+      let achievements: string[] = [];
+      if (result.outcome === "won") achievements = await settleWin(tx, playerId, fight.enemyId);
       else if (result.outcome === "lost") await settleLoss(tx, playerId);
-      return result;
+      return { ...result, achievements };
     });
   }),
 
