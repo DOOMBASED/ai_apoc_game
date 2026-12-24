@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { LOCATIONS, MAP_ROWS, getLocation, lineCells, nameOf, tripFraction } from "../../shared/src/index";
+import { LOCATIONS, MAP_ROWS, getLocation, lineCells, nameOf, tripProgress } from "../../shared/src/index";
 import { reportLines } from "./report";
 import { api } from "./trpc";
 import type { Me, Notify, Run } from "./types";
@@ -22,7 +22,7 @@ export default function MapPanel({ me, serverNow, run, notify }: { me: Me; serve
   let cell = { x: from.x, y: from.y };
   if (active && to) {
     const path = [cell, ...lineCells(from, to)];
-    const fraction = tripFraction(active.legMs, active.leg, serverNow - active.startedAt);
+    const fraction = tripProgress(active, serverNow).fraction;
     cell = path[Math.floor(fraction * (path.length - 1))] ?? cell;
   }
   const left = `${((cell.x + 0.5) / (MAP_ROWS[0]?.length ?? 1)) * 100}%`;

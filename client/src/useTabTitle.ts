@@ -1,5 +1,5 @@
 import { useEffect, useRef } from "react";
-import { THEME, nameOf, tripFraction } from "../../shared/src/index";
+import { THEME, nameOf, tripProgress } from "../../shared/src/index";
 import type { Me } from "./types";
 
 function statusFor(me: Me | null, serverNow: number): string {
@@ -9,7 +9,7 @@ function statusFor(me: Me | null, serverNow: number): string {
   if (active.actionId === "rest") return "Resting";
   const elapsed = Math.max(0, serverNow - active.startedAt);
   if (active.actionId === "travel") {
-    return `[${Math.round(tripFraction(active.legMs, active.leg, elapsed) * 100)}%] Travelling`;
+    return `[${Math.round(tripProgress(active, serverNow).fraction * 100)}%] Travelling`;
   }
   const cycleMs = active.endsAt - active.startedAt;
   const percent = cycleMs > 0 ? Math.floor(((elapsed % cycleMs) / cycleMs) * 100) : 0;

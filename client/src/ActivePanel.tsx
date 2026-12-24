@@ -1,4 +1,4 @@
-import { descOf, getEncounter, nameOf, tripFraction } from "../../shared/src/index";
+import { descOf, getEncounter, nameOf, tripProgress } from "../../shared/src/index";
 import Bar from "./Bar";
 import { reportLines } from "./report";
 import { api } from "./trpc";
@@ -51,10 +51,11 @@ export default function ActivePanel({ me, serverNow, run, notify }: Props) {
 
   if (active.actionId === "travel") {
     const label = `Travelling to ${nameOf("locations", active.targetId ?? "")}`;
+    const progress = tripProgress(active, serverNow);
     return (
       <div>
-        <p>{label}: {secondsLeft}s left</p>
-        <Bar fraction={tripFraction(active.legMs, active.leg, serverNow - active.startedAt)} label={label} />
+        <p>{label}: {Math.ceil(progress.leftMs / 1000)}s left{progress.held ? " (delayed)" : ""}</p>
+        <Bar fraction={progress.fraction} label={label} />
       </div>
     );
   }

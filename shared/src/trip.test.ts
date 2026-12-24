@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { avoidChance, planTrip, tripFraction } from "./trip";
+import { avoidChance, planTrip, tripFraction, tripProgress } from "./trip";
 import { getEncounter } from "./lookup";
 import type { TripInput } from "./trip";
 
@@ -64,5 +64,61 @@ describe("tripFraction", () => {
   it("stays between 0 and 1", () => {
     expect(tripFraction([1000, 1000], 1, 99999)).toBe(1);
     expect(tripFraction([1000, 1000], 0, -5)).toBe(0);
+  });
+});
+
+describe("tripProgress", () => {
+  it("leg 0, no delay: now 1000 gives fraction 0.1, leftMs 9000, held false", () => {
+    const result = tripProgress({ legMs: [4000, 6000], leg: 0, startedAt: 0, endsAt: 4000 }, 1000);
+    expect(result.fraction).toBeCloseTo(0.1);
+    expect(result.leftMs).toBe(9000);
+    expect(result.held).toBe(false);
+  });
+
+  it("leg 0, no delay: now 4000 gives fraction 0.4, leftMs 6000, held false", () => {
+    const result = tripProgress({ legMs: [4000, 6000], leg: 0, startedAt: 0, endsAt: 4000 }, 4000);
+    expect(result.fraction).toBeCloseTo(0.4);
+    expect(result.leftMs).toBe(6000);
+    expect(result.held).toBe(false);
+  });
+
+  it("leg 0, no delay: now 5000 gives fraction 0.4, leftMs 6000, held false", () => {
+    const result = tripProgress({ legMs: [4000, 6000], leg: 0, startedAt: 0, endsAt: 4000 }, 5000);
+    expect(result.fraction).toBeCloseTo(0.4);
+    expect(result.leftMs).toBe(6000);
+    expect(result.held).toBe(false);
+  });
+
+  it("leg 1 with delay of 5000: now 10000 gives fraction 0.4, leftMs 11000, held true", () => {
+    const result = tripProgress({ legMs: [4000, 6000], leg: 1, startedAt: 10000, endsAt: 21000 }, 10000);
+    expect(result.fraction).toBeCloseTo(0.4);
+    expect(result.leftMs).toBe(11000);
+    expect(result.held).toBe(true);
+  });
+
+  it("leg 1 with delay of 5000: now 15000 gives fraction 0.4, leftMs 6000, held false", () => {
+    const result = tripProgress({ legMs: [4000, 6000], leg: 1, startedAt: 10000, endsAt: 21000 }, 15000);
+    expect(result.fraction).toBeCloseTo(0.4);
+    expect(result.leftMs).toBe(6000);
+    expect(result.held).toBe(false);
+  });
+
+  it("leg 1 with delay of 5000: now 18000 gives fraction 0.7, leftMs 3000, held false", () => {
+    const result = tripProgress({ legMs: [4000, 6000], leg: 1, startedAt: 10000, endsAt: 21000 }, 18000);
+    expect(result.fraction).toBeCloseTo(0.7);
+    expect(result.leftMs).toBe(3000);
+    expect(result.held).toBe(false);
+  });
+
+  it("leg 1 with delay of 5000: now 21000 gives fraction 1, leftMs 0, held false", () => {
+    const result = tripProgress({ legMs: [4000, 6000], leg: 1, startedAt: 10000, endsAt: 21000 }, 21000);
+    expect(result.fraction).toBeCloseTo(1);
+    expect(result.leftMs).toBe(0);
+    expect(result.held).toBe(false);
+  });
+
+  it("leg 1 without delay: now 9900 gives held false", () => {
+    const result = tripProgress({ legMs: [4000, 6000], leg: 1, startedAt: 10000, endsAt: 16000 }, 9900);
+    expect(result.held).toBe(false);
   });
 });

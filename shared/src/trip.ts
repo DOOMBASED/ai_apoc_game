@@ -74,3 +74,13 @@ export function tripFraction(legMs: number[], leg: number, elapsedInLegMs: numbe
   const current = Math.min(Math.max(0, elapsedInLegMs), legMs[leg] ?? 0);
   return Math.min(1, (before + current) / total);
 }
+
+// How far along the current leg the player is, plus remaining time and whether they're still waiting out a delay.
+export function tripProgress(trip: { legMs: number[]; leg: number; startedAt: number; endsAt: number }, now: number): { fraction: number; leftMs: number; held: boolean } {
+  const walkMs = trip.legMs[trip.leg] ?? 0;
+  const legLeft = Math.max(0, trip.endsAt - now);
+  const leftMs = legLeft + trip.legMs.slice(trip.leg + 1).reduce((sum, ms) => sum + ms, 0);
+  const fraction = tripFraction(trip.legMs, trip.leg, walkMs - legLeft);
+  const held = trip.endsAt - trip.startedAt > walkMs && legLeft > walkMs;
+  return { fraction, leftMs, held };
+}
