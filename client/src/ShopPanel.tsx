@@ -2,6 +2,7 @@ import { buyPrice, descOf, getNpc, MAX_TRADE_QTY, nameOf, sellPrice, THEME } fro
 import { reportLines } from "./report";
 import { api } from "./trpc";
 import type { Me, Notify, Run } from "./types";
+import NpcQuests from "./NpcQuests";
 
 export default function ShopPanel({ me, npcId, run, notify, onLeave }: { me: Me; npcId: string; run: Run; notify: Notify; onLeave: () => void }) {
   const sells = getNpc(npcId)?.sells ?? [];
@@ -23,6 +24,7 @@ export default function ShopPanel({ me, npcId, run, notify, onLeave }: { me: Me;
       <h3>{nameOf("npcs", npcId)}</h3>
       <p>{descOf("npcs", npcId)}</p>
       <button onClick={onLeave}>Leave</button>
+      <NpcQuests me={me} npcId={npcId} run={run} notify={notify} />
       <h4>Buy</h4>
       <ul className="slots">
         {sells.map((itemId) => {
