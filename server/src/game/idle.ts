@@ -1,11 +1,12 @@
 import { TRPCError } from "@trpc/server";
 import { eq } from "drizzle-orm";
 import { emptyReport, getAction, isActionDone, maxHp, planCycles } from "../../../shared/src/index";
-import type { ActionDef, IdleReport } from "../../../shared/src/index";
+import type { ActionDef, GameEvent, IdleReport } from "../../../shared/src/index";
 import type { Tx } from "../db/client";
 import { activeActions, players } from "../db/schema";
 import { addItem, addXp, inventoryMap, skillLevel, takeItem } from "./grants";
 import { saveHp } from "./hp";
+import { recordEvents } from "./progress";
 import { finishLeg } from "./travel";
 import type { ActiveRow } from "./travel";
 
@@ -56,6 +57,12 @@ async function settleCycles(tx: Tx, active: ActiveRow, def: ActionDef, lastSeenA
       report.items[output.itemId] = output.qty * plan.completed;
       await addItem(tx, playerId, output.itemId, output.qty * plan.completed);
     }
+    const makeEvents: GameEvent[] = def.outputs.map((output) => ({
+      kind: "make",
+      id: output.itemId,
+      qty: output.qty * plan.completed,
+    }));
+    report.achievements.push(...(await recordEvents(tx, playerId, makeEvents, now)));
   }
   report.stop = plan.stop;
   if (plan.running) {
@@ -75,6 +82,11 @@ async function settleTravel(tx: Tx, active: ActiveRow, now: number, report: Idle
   if (result.done === "travel") {
     report.event = "arrived";
     report.placeId = active.targetId;
+    if (active.targetId != null) {
+      report.achievements.push(
+        ...(await recordEvents(tx, active.playerId, [{ kind: "reach", id: active.targetId, qty: 1 }], now)),
+      );
+    }
   } else if (result.done === "fight") {
     report.event = "fight";
   } else {
