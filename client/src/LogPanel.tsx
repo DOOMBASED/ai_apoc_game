@@ -6,7 +6,7 @@ function TypedLine({ text }: { text: string }) {
     const id = setInterval(() => setShown((n) => Math.min(text.length, n + 1)), 20);
     return () => clearInterval(id);
   }, [text]);
-  return <>{text.slice(0, shown)}</>;
+  return <><span>{text.slice(0, shown)}</span><span style={{ visibility: "hidden" }}>{text.slice(shown)}</span></>;
 }
 
 export default function LogPanel({ lines, typed }: { lines: string[]; typed: boolean }) {
