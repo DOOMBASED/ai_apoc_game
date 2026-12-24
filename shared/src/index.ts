@@ -30,3 +30,4 @@ export * from "./combat";
 export * from "./equipment";
 export * from "./shop";
 export * from "./spawns";
+export * from "./quests";
