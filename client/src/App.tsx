@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { THEME } from "../../shared/src/index";
 import BootScreen from "./BootScreen";
+import CharacterSwitch from "./CharacterSwitch";
 import CreateCharacter from "./CreateCharacter";
 import GamePanel from "./GamePanel";
 import { loadSettings } from "./settings";
@@ -32,6 +33,7 @@ export default function App() {
         <>
           <h1>{THEME.title}</h1>
           <CreateCharacter run={run} />
+          <CharacterSwitch playing={false} />
         </>
       )}
       {error && <p className="error" role="alert">{error}</p>}

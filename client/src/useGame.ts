@@ -3,6 +3,7 @@ import { restedHp } from "../../shared/src/index";
 import { reportLines } from "./report";
 import { api } from "./trpc";
 import type { Me } from "./types";
+import { rememberCharacter } from "./characters";
 
 // Holds the player, the message log and the server clock, and reloads when a timer ends.
 export function useGame() {
@@ -21,12 +22,14 @@ export function useGame() {
   }, []);
 
   const load = useCallback(async () => {
-    if (!localStorage.getItem("token")) return;
+    const token = localStorage.getItem("token");
+    if (!token) return;
     const request = ++latest.current;
     const data = await api.me.query();
     // The server reports each event once, so log it even if a newer request has started.
     notify(...reportLines(data.report));
     if (request !== latest.current) return;
+    rememberCharacter(data.name, token);
     setClockOffset(data.serverNow - Date.now());
     setMe(data);
   }, [notify]);

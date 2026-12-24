@@ -1,5 +1,6 @@
 import { PALETTES } from "./settings";
 import type { Settings } from "./settings";
+import CharacterSwitch from "./CharacterSwitch";
 
 interface Props {
   settings: Settings;
@@ -32,6 +33,7 @@ export default function SettingsPanel({ settings, onChange }: Props) {
           <input type="checkbox" checked={settings[key]} onChange={(e) => onChange({ ...settings, [key]: e.target.checked })} /> {label}
         </label>
       ))}
+      <CharacterSwitch playing={true} />
     </details>
   );
 }
