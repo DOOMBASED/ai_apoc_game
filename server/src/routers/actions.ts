@@ -40,8 +40,10 @@ function encounterScale(): number {
   return Number.isFinite(value) && value >= 0 ? value : 1;
 }
 
-// The primary key allows one running action per player.
+// The primary key allows one running action per player. Nothing can begin during a fight.
 async function begin(tx: Tx, row: NewActive): Promise<void> {
+  const [fightRow] = await tx.select().from(fights).where(eq(fights.playerId, row.playerId));
+  if (fightRow) throw new TRPCError({ code: "BAD_REQUEST", message: "Finish the fight first" });
   const rows = await tx
     .insert(activeActions)
     .values(row)

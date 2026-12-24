@@ -40,13 +40,13 @@ export interface LocationLink {
 
 export type LocationType = "town" | "wild" | "ambush" | "pvp";
 
-// x and y are cells of the map grid in content/map.ts.
 export interface SpawnDef {
   enemyId: string;
   max: number;
   respawnMs: number;
 }
 
+// x and y are cells of the map grid in content/map.ts.
 export interface LocationDef {
   type: LocationType;
   x: number;
