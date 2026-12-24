@@ -92,6 +92,13 @@ const quests: Record<QuestId, TextEntry> = {
   clinic_stock: { name: "Clinic Stock", desc: "The cabinet is nearly bare. Bring me plants and rations." },
   bad_water: { name: "Bad Water", desc: "The pipes still run. Fill my drums before the tide does." },
   safe_road: { name: "Safe Road", desc: "Raiders sit on the road and call it a toll. Clear them out and I will show you another way inland." },
+  daily_scrap: { name: "Daily: Scrap", desc: "The walls always need more." },
+  daily_steel: { name: "Daily: Steel", desc: "Bars, straight ones, by tonight." },
+  daily_fights: { name: "Daily: Patrol", desc: "Win a few fights out there. I do not care which." },
+  daily_rations: { name: "Daily: Meals", desc: "The evening queue is long again." },
+  daily_plants: { name: "Daily: Harvest", desc: "Keep the trays growing." },
+  daily_water: { name: "Daily: Water", desc: "Same drums, same pipes." },
+  daily_trips: { name: "Daily: Courier", desc: "Walk the roads and tell me what has changed." },
 };
 
 const presets: Record<PresetId, TextEntry> = {

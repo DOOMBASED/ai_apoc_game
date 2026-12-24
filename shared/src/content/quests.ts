@@ -64,6 +64,55 @@ export const QUESTS = registry<QuestDef>()({
     goals: [{ kind: "defeat", id: "raider", count: 2 }],
     reward: { credits: 60, items: [{ itemId: "plated_vest", qty: 1 }] },
   },
+  daily_scrap: {
+    npcId: "quartermaster",
+    after: [],
+    daily: true,
+    goals: [{ kind: "make", id: "scrap", count: 100 }],
+    reward: { credits: 150 },
+  },
+  daily_steel: {
+    npcId: "quartermaster",
+    after: [],
+    daily: true,
+    goals: [{ kind: "make", id: "steel_bar", count: 15 }],
+    reward: { credits: 100 },
+  },
+  daily_fights: {
+    npcId: "quartermaster",
+    after: [],
+    daily: true,
+    goals: [{ kind: "defeat", count: 5 }],
+    reward: { credits: 100 },
+  },
+  daily_rations: {
+    npcId: "field_medic",
+    after: [],
+    daily: true,
+    goals: [{ kind: "make", id: "ration_pack", count: 10 }],
+    reward: { credits: 70 },
+  },
+  daily_plants: {
+    npcId: "field_medic",
+    after: [],
+    daily: true,
+    goals: [{ kind: "make", id: "hydro_plant", count: 100 }],
+    reward: { credits: 125 },
+  },
+  daily_water: {
+    npcId: "coast_trader",
+    after: [],
+    daily: true,
+    goals: [{ kind: "make", id: "dirty_water", count: 60 }],
+    reward: { credits: 120 },
+  },
+  daily_trips: {
+    npcId: "coast_trader",
+    after: [],
+    daily: true,
+    goals: [{ kind: "reach", count: 8 }],
+    reward: { credits: 60 },
+  },
 });
 
 export type QuestId = keyof typeof QUESTS;
