@@ -129,6 +129,37 @@ export interface NpcDef {
   buys: ItemType[];
 }
 
+export type GoalKind = "make" | "defeat" | "reach" | "bring";
+
+export interface GoalDef {
+  kind: GoalKind;
+  id?: string;
+  count: number;
+}
+
+export interface RewardDef {
+  credits?: number;
+  items?: ItemStack[];
+  xp?: { skill: string; amount: number }[];
+}
+
+export interface QuestDef {
+  npcId: string;
+  after: string[];
+  daily: boolean;
+  goals: GoalDef[];
+  reward: RewardDef;
+}
+
+export type QuestStatus = "active" | "dropped" | "done";
+
+export interface QuestRow {
+  questId: string;
+  status: QuestStatus;
+  progress: number[];
+  day: string | null;
+}
+
 export interface LootEntry {
   itemId: string;
   chance: number;

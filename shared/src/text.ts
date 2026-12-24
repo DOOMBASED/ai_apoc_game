@@ -8,6 +8,7 @@ import type { EnemyId } from "./content/enemies";
 import type { NpcId } from "./content/npcs";
 import type { PresetId } from "./content/presets";
 import type { ProductId } from "./content/products";
+import type { QuestId } from "./content/quests";
 import type { EncounterId } from "./content/encounters";
 
 // Display names only. A missing id is a compile error.
@@ -82,6 +83,17 @@ const npcs: Record<NpcId, TextEntry> = {
   coast_trader: { name: "Old Tam", desc: "He has sold salvage on this shore since before the machines woke." },
 };
 
+const quests: Record<QuestId, TextEntry> = {
+  scrap_run: { name: "Scrap Run", desc: "The walls are patched with hope. Bring in some scrap and I will find you something useful." },
+  thin_the_swarm: { name: "Thin the Swarm", desc: "Crawlers are nesting in the ruins again. Make them regret it." },
+  arm_the_gate: { name: "Arm the Gate", desc: "I need to know you can make a weapon that fires twice." },
+  shoreline: { name: "The Shoreline", desc: "Old Tam has gone quiet. Go to the coast and see that he is still there." },
+  field_rations: { name: "Field Rations", desc: "Nobody heals on an empty stomach. Cook me a batch." },
+  clinic_stock: { name: "Clinic Stock", desc: "The cabinet is nearly bare. Bring me plants and rations." },
+  bad_water: { name: "Bad Water", desc: "The pipes still run. Fill my drums before the tide does." },
+  safe_road: { name: "Safe Road", desc: "Raiders sit on the road and call it a toll. Clear them out and I will show you another way inland." },
+};
+
 const presets: Record<PresetId, TextEntry> = {
   scavenger: { name: "Scavenger", desc: "Sharp eyes and quick feet." },
   engineer: { name: "Engineer", desc: "Builds and repairs anything." },
@@ -122,7 +134,7 @@ const choices: Record<string, TextEntry> = {
   "crashed_courier:leave": { name: "Leave it", desc: "You leave it for someone braver." },
 };
 
-export const TEXT = { attributes, skills, items, actions, locations, enemies, npcs, presets, products, encounters, choices };
+export const TEXT = { attributes, skills, items, actions, locations, enemies, npcs, quests, presets, products, encounters, choices };
 export type TextKind = keyof typeof TEXT;
 
 function entryOf(kind: TextKind, id: string): TextEntry | undefined {

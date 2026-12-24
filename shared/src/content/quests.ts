@@ -1,0 +1,69 @@
+import { registry } from "../types";
+import type { QuestDef } from "../types";
+
+export const QUESTS = registry<QuestDef>()({
+  scrap_run: {
+    npcId: "quartermaster",
+    after: [],
+    daily: false,
+    goals: [{ kind: "make", id: "scrap", count: 20 }],
+    reward: { credits: 40, items: [{ itemId: "shock_emitter", qty: 1 }] },
+  },
+  thin_the_swarm: {
+    npcId: "quartermaster",
+    after: ["scrap_run"],
+    daily: false,
+    goals: [{ kind: "defeat", id: "scrap_crawler", count: 3 }],
+    reward: { credits: 60, items: [{ itemId: "steel_bar", qty: 2 }], xp: [{ skill: "attack", amount: 100 }, { skill: "strength", amount: 100 }, { skill: "defence", amount: 100 }, { skill: "health", amount: 100 }, { skill: "fabrication", amount: 150 }] },
+  },
+  arm_the_gate: {
+    npcId: "quartermaster",
+    after: ["thin_the_swarm"],
+    daily: false,
+    goals: [
+      { kind: "make", id: "steel_bar", count: 5 },
+      { kind: "make", id: "scrap_pistol", count: 1 },
+    ],
+    reward: { credits: 120 },
+  },
+  shoreline: {
+    npcId: "field_medic",
+    after: [],
+    daily: false,
+    goals: [{ kind: "reach", id: "dead_coast", count: 1 }],
+    reward: { credits: 20, xp: [{ skill: "traversal", amount: 50 }] },
+  },
+  field_rations: {
+    npcId: "field_medic",
+    after: ["shoreline"],
+    daily: false,
+    goals: [{ kind: "make", id: "ration_pack", count: 5 }],
+    reward: { credits: 45, items: [{ itemId: "stim", qty: 2 }] },
+  },
+  clinic_stock: {
+    npcId: "field_medic",
+    after: ["field_rations"],
+    daily: false,
+    goals: [
+      { kind: "bring", id: "hydro_plant", count: 10 },
+      { kind: "bring", id: "ration_pack", count: 3 },
+    ],
+    reward: { credits: 70, xp: [{ skill: "biochemistry", amount: 100 }] },
+  },
+  bad_water: {
+    npcId: "coast_trader",
+    after: [],
+    daily: false,
+    goals: [{ kind: "make", id: "dirty_water", count: 20 }],
+    reward: { credits: 40 },
+  },
+  safe_road: {
+    npcId: "coast_trader",
+    after: ["bad_water"],
+    daily: false,
+    goals: [{ kind: "defeat", id: "raider", count: 2 }],
+    reward: { credits: 60, items: [{ itemId: "plated_vest", qty: 1 }] },
+  },
+});
+
+export type QuestId = keyof typeof QUESTS;
