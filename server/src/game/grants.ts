@@ -1,5 +1,5 @@
 import { and, eq, gte, sql } from "drizzle-orm";
-import { levelForXp } from "../../../shared/src/index";
+import { levelForXp, type RewardDef } from "../../../shared/src/index";
 import type { Tx } from "../db/client";
 import { inventory, players, skills } from "../db/schema";
 
@@ -66,4 +66,20 @@ export async function skillXp(tx: Tx, playerId: number, skill: string): Promise<
 // The level, not the xp. A skill the player never trained is level 1.
 export async function skillLevel(tx: Tx, playerId: number, skill: string): Promise<number> {
   return levelForXp(await skillXp(tx, playerId, skill));
+}
+
+export async function giveReward(tx: Tx, playerId: number, reward: RewardDef): Promise<void> {
+  if (reward.items) {
+    for (const item of reward.items) {
+      await addItem(tx, playerId, item.itemId, item.qty);
+    }
+  }
+  if (reward.xp) {
+    for (const xpEntry of reward.xp) {
+      await addXp(tx, playerId, xpEntry.skill, xpEntry.amount);
+    }
+  }
+  if (reward.credits != null) {
+    await addCredits(tx, playerId, reward.credits);
+  }
 }
