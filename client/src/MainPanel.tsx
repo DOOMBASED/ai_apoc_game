@@ -2,6 +2,7 @@ import { useState } from "react";
 import { ACTIONS, gatherDurationMs, getLocation, getSkill, nameOf, npcsAt, ratesPerHour } from "../../shared/src/index";
 import type { ActionDef } from "../../shared/src/index";
 import ActivePanel from "./ActivePanel";
+import HuntPanel from "./HuntPanel";
 import ShopPanel from "./ShopPanel";
 import StashNotice from "./StashNotice";
 import { reportLines } from "./report";
@@ -55,6 +56,9 @@ export default function MainPanel({ me, serverNow, run, notify }: Props) {
             <div>
               <button disabled={busy} onClick={() => void run(rest)}>Rest</button>
             </div>
+          )}
+          {!travelling && (
+            <HuntPanel me={me} serverNow={serverNow} run={run} notify={notify} />
           )}
           {npcsAt(me.locationId).length > 0 && (
             <>
