@@ -43,6 +43,13 @@
       "when": 1798043863140,
       "tag": "0005_ambitious_arclight",
       "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1798097048865,
+      "tag": "0006_redundant_blockbuster",
+      "breakpoints": true
     }
   ]
 }

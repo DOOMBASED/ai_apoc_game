@@ -81,3 +81,50 @@ export const stashes = pgTable("stashes", {
   items: jsonb("items").$type<ItemStack[]>().notNull(),
   expiresAt: bigint("expires_at", { mode: "number" }).notNull(),
 });
+
+// Tracks enemy spawns per player and location.
+export const spawns = pgTable(
+  "spawns",
+  {
+    playerId: integer("player_id").notNull().references(() => players.id),
+    locationId: text("location_id").notNull(),
+    enemyId: text("enemy_id").notNull(),
+    remaining: integer("remaining").notNull(),
+    updatedAt: bigint("updated_at", { mode: "number" }).notNull(),
+  },
+  (t) => [primaryKey({ columns: [t.playerId, t.locationId, t.enemyId] })],
+);
+
+// Tracks per-player event counters by key.
+export const eventCounts = pgTable(
+  "event_counts",
+  {
+    playerId: integer("player_id").notNull().references(() => players.id),
+    key: text("key").notNull(),
+    count: bigint("count", { mode: "number" }).notNull().default(0),
+  },
+  (t) => [primaryKey({ columns: [t.playerId, t.key] })],
+);
+
+// Tracks each player's quests and their progress.
+export const playerQuests = pgTable(
+  "player_quests",
+  {
+    playerId: integer("player_id").notNull().references(() => players.id),
+    questId: text("quest_id").notNull(),
+    status: text("status").$type<"active" | "dropped" | "done">().notNull(),
+    progress: jsonb("progress").$type<number[]>().notNull(),
+    day: text("day"),
+  },
+  (t) => [primaryKey({ columns: [t.playerId, t.questId] })],
+);
+
+// Tracks which achievements a player has unlocked.
+export const playerAchievements = pgTable(
+  "player_achievements",
+  {
+    playerId: integer("player_id").notNull().references(() => players.id),
+    achievementId: text("achievement_id").notNull(),
+  },
+  (t) => [primaryKey({ columns: [t.playerId, t.achievementId] })],
+);
