@@ -151,6 +151,11 @@ export interface QuestDef {
   reward: RewardDef;
 }
 
+export interface AchievementDef {
+  goals: GoalDef[];
+  reward: RewardDef;
+}
+
 export type QuestStatus = "active" | "dropped" | "done";
 
 export interface QuestRow {

@@ -10,6 +10,8 @@ import {
   rewardText,
   MAX_ACTIVE_QUESTS,
   DAILY_COUNT,
+  eventKeys,
+  earnedAchievements,
 } from "./quests";
 import type { QuestRow } from "./types";
 
@@ -206,5 +208,73 @@ describe("rewardText", () => {
     expect(
       rewardText({ credits: 20, xp: [{ skill: "traversal", amount: 50 }] }),
     ).toBe("20 Credits, 50 Traversal xp");
+  });
+});
+
+describe("eventKeys", () => {
+  it("returns two keys for an event with an id", () => {
+    expect(eventKeys({ kind: "defeat", id: "raider", qty: 1 })).toEqual([
+      "defeat:raider",
+      "defeat",
+    ]);
+  });
+
+  it("returns two keys for an event without an id", () => {
+    expect(eventKeys({ kind: "make", id: "scrap", qty: 5 })).toEqual([
+      "make:scrap",
+      "make",
+    ]);
+  });
+});
+
+describe("earnedAchievements", () => {
+  it("returns nothing with no counts", () => {
+    expect(earnedAchievements({}, [])).toEqual([]);
+  });
+
+  it("returns first_blood with one defeat", () => {
+    expect(earnedAchievements({ defeat: 1 }, [])).toContain("first_blood");
+  });
+
+  it("does not return first_blood when already earned", () => {
+    expect(earnedAchievements({ defeat: 1 }, ["first_blood"])).not.toContain(
+      "first_blood",
+    );
+  });
+
+  it("returns well_travelled when all three locations are reached", () => {
+    const result = earnedAchievements(
+      { "reach:haven_station": 1, "reach:rustfield_ruins": 1, "reach:dead_coast": 1 },
+      [],
+    );
+    expect(result).toContain("well_travelled");
+  });
+
+  it("does not return well_travelled with only two locations", () => {
+    const result = earnedAchievements(
+      { "reach:haven_station": 1, "reach:rustfield_ruins": 1 },
+      [],
+    );
+    expect(result).not.toContain("well_travelled");
+  });
+
+  it("returns exterminator at 25 defeats", () => {
+    expect(earnedAchievements({ defeat: 25 }, [])).toContain("exterminator");
+  });
+
+  it("returns scrap_hoarder at 500 scrap", () => {
+    expect(earnedAchievements({ "make:scrap": 500 }, [])).toContain(
+      "scrap_hoarder",
+    );
+  });
+
+  it("returns gunsmith after making one scrap_pistol", () => {
+    expect(
+      earnedAchievements({ "make:scrap_pistol": 1 }, []),
+    ).toContain("gunsmith");
+  });
+
+  it("returns road_worn at 50 reach events", () => {
+    expect(earnedAchievements({ reach: 50 }, [])).toContain("road_worn");
   });
 });

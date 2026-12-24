@@ -9,6 +9,7 @@ import type { NpcId } from "./content/npcs";
 import type { PresetId } from "./content/presets";
 import type { ProductId } from "./content/products";
 import type { QuestId } from "./content/quests";
+import type { AchievementId } from "./content/achievements";
 import type { EncounterId } from "./content/encounters";
 
 // Display names only. A missing id is a compile error.
@@ -110,6 +111,15 @@ const presets: Record<PresetId, TextEntry> = {
   drifter: { name: "Drifter", desc: "No specialty, no weakness." },
 };
 
+const achievements: Record<AchievementId, TextEntry> = {
+  first_blood: { name: "First Blood", desc: "Win a fight." },
+  exterminator: { name: "Exterminator", desc: "Win 25 fights." },
+  scrap_hoarder: { name: "Scrap Hoarder", desc: "Gather 500 scrap." },
+  gunsmith: { name: "Gunsmith", desc: "Craft a scrap pistol." },
+  well_travelled: { name: "Well Travelled", desc: "Reach all three of the first places." },
+  road_worn: { name: "Road Worn", desc: "Finish 50 trips." },
+};
+
 const products: Record<ProductId, TextEntry> = {
   supporter_pass: { name: "Supporter Pass" },
   portrait_pack_1: { name: "Portrait Pack I" },
@@ -141,7 +151,7 @@ const choices: Record<string, TextEntry> = {
   "crashed_courier:leave": { name: "Leave it", desc: "You leave it for someone braver." },
 };
 
-export const TEXT = { attributes, skills, items, actions, locations, enemies, npcs, quests, presets, products, encounters, choices };
+export const TEXT = { attributes, skills, items, actions, locations, enemies, npcs, quests, presets, achievements, products, encounters, choices };
 export type TextKind = keyof typeof TEXT;
 
 function entryOf(kind: TextKind, id: string): TextEntry | undefined {

@@ -1,7 +1,8 @@
 import { QUESTS } from "./content/quests";
+import { ACHIEVEMENTS } from "./content/achievements";
 import { getQuest } from "./lookup";
 import { nameOf } from "./text";
-import type { GoalDef, QuestDef, QuestRow, RewardDef } from "./types";
+import type { GoalDef, QuestRow, RewardDef, AchievementDef } from "./types";
 import { THEME } from "./theme";
 
 export const MAX_ACTIVE_QUESTS = 3;
@@ -177,4 +178,36 @@ export function rewardText(reward: RewardDef): string {
   }
 
   return parts.join(", ");
+}
+
+export function eventKeys(event: GameEvent): string[] {
+  return [`${event.kind}:${event.id}`, event.kind];
+}
+
+function goalKey(goal: GoalDef): string {
+  if (goal.id) return `${goal.kind}:${goal.id}`;
+  return goal.kind;
+}
+
+export function earnedAchievements(
+  counts: Record<string, number>,
+  have: string[],
+): string[] {
+  const result: string[] = [];
+  const haveSet = new Set(have);
+  for (const id of Object.keys(ACHIEVEMENTS) as string[]) {
+    if (haveSet.has(id)) continue;
+    if (achMet(ACHIEVEMENTS[id as keyof typeof ACHIEVEMENTS], counts)) {
+      result.push(id);
+    }
+  }
+  return result;
+}
+
+function achMet(def: AchievementDef, counts: Record<string, number>): boolean {
+  for (const goal of def.goals) {
+    const key = goalKey(goal);
+    if ((counts[key] ?? 0) < goal.count) return false;
+  }
+  return true;
 }

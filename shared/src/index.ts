@@ -16,6 +16,7 @@ export * from "./content/locations";
 export * from "./content/enemies";
 export * from "./content/npcs";
 export * from "./content/quests";
+export * from "./content/achievements";
 export * from "./content/presets";
 export * from "./content/products";
 export * from "./world";
