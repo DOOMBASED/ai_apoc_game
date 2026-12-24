@@ -1,6 +1,8 @@
 import { QUESTS } from "./content/quests";
 import { getQuest } from "./lookup";
-import type { QuestDef, QuestRow } from "./types";
+import { nameOf } from "./text";
+import type { GoalDef, QuestDef, QuestRow, RewardDef } from "./types";
+import { THEME } from "./theme";
 
 export const MAX_ACTIVE_QUESTS = 3;
 export const DAILY_COUNT = 3;
@@ -89,4 +91,90 @@ export function acceptProblem(questId: string, rows: QuestRow[], day: string): s
   }
 
   return null;
+}
+
+export interface GameEvent {
+  kind: "make" | "defeat" | "reach";
+  id: string;
+  qty: number;
+}
+
+export function addProgress(
+  questId: string,
+  progress: number[],
+  event: GameEvent,
+): number[] {
+  const def = getQuest(questId);
+  if (!def) return progress.slice();
+
+  const next: number[] = [];
+  for (let i = 0; i < def.goals.length; i++) {
+    next.push(progress[i] ?? 0);
+  }
+
+  for (let i = 0; i < def.goals.length; i++) {
+    const goal = def.goals[i];
+    if (goal.kind !== event.kind) continue;
+    if (goal.id !== undefined && goal.id !== event.id) continue;
+    next[i] = Math.min(next[i] + event.qty, goal.count);
+  }
+
+  return next;
+}
+
+export function goalsMet(
+  questId: string,
+  progress: number[],
+  inventory: Record<string, number>,
+): boolean {
+  const def = getQuest(questId);
+  if (!def) return false;
+
+  for (let i = 0; i < def.goals.length; i++) {
+    const goal = def.goals[i];
+    if (goal.kind === "bring") {
+      if ((inventory[goal.id ?? ""] ?? 0) < goal.count) return false;
+    } else {
+      if ((progress[i] ?? 0) < goal.count) return false;
+    }
+  }
+
+  return true;
+}
+
+export function goalText(goal: GoalDef): string {
+  switch (goal.kind) {
+    case "make":
+      return `Produce ${nameOf("items", goal.id!)}`;
+    case "bring":
+      return `Bring ${nameOf("items", goal.id!)}`;
+    case "defeat":
+      if (goal.id) return `Defeat ${nameOf("enemies", goal.id)}`;
+      return "Win fights";
+    case "reach":
+      if (goal.id) return `Reach ${nameOf("locations", goal.id)}`;
+      return "Finish trips";
+  }
+}
+
+export function rewardText(reward: RewardDef): string {
+  const parts: string[] = [];
+
+  if (reward.credits) {
+    parts.push(`${reward.credits} ${THEME.currency}`);
+  }
+
+  if (reward.items) {
+    for (const item of reward.items) {
+      parts.push(`${nameOf("items", item.itemId)} x${item.qty}`);
+    }
+  }
+
+  if (reward.xp) {
+    for (const xp of reward.xp) {
+      parts.push(`${xp.amount} ${nameOf("skills", xp.skill)} xp`);
+    }
+  }
+
+  return parts.join(", ");
 }

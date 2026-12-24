@@ -4,6 +4,10 @@ import {
   dailyQuestIds,
   questsFrom,
   acceptProblem,
+  addProgress,
+  goalsMet,
+  goalText,
+  rewardText,
   MAX_ACTIVE_QUESTS,
   DAILY_COUNT,
 } from "./quests";
@@ -126,5 +130,81 @@ describe("acceptProblem", () => {
       },
     ];
     expect(acceptProblem(todayDailies[0], rows, day)).toBeNull();
+  });
+});
+
+describe("addProgress", () => {
+  it("scrap_run: 5 scrap then 50 scrap gives [5] then [20]", () => {
+    const e1 = { kind: "make" as const, id: "scrap", qty: 5 };
+    const e2 = { kind: "make" as const, id: "scrap", qty: 50 };
+    expect(addProgress("scrap_run", [], e1)).toEqual([5]);
+    expect(addProgress("scrap_run", [5], e2)).toEqual([20]);
+  });
+
+  it("scrap_run: metal_ore event changes nothing", () => {
+    const e = { kind: "make" as const, id: "metal_ore", qty: 10 };
+    expect(addProgress("scrap_run", [5], e)).toEqual([5]);
+  });
+
+  it("arm_the_gate: a scrap_pistol event changes only the second number", () => {
+    const e = { kind: "make" as const, id: "scrap_pistol", qty: 1 };
+    expect(addProgress("arm_the_gate", [0, 0], e)).toEqual([0, 1]);
+  });
+
+  it("daily_fights counts any enemy", () => {
+    const e1 = { kind: "defeat" as const, id: "scrap_crawler", qty: 3 };
+    const e2 = { kind: "defeat" as const, id: "raider", qty: 5 };
+    expect(addProgress("daily_fights", [], e1)).toEqual([3]);
+    expect(addProgress("daily_fights", [3], e2)).toEqual([5]);
+  });
+
+  it("clinic_stock: bring events change nothing", () => {
+    const e = { kind: "make" as const, id: "scrap", qty: 100 };
+    expect(addProgress("clinic_stock", [], e)).toEqual([0, 0]);
+  });
+});
+
+describe("goalsMet", () => {
+  it("clinic_stock is false with no inventory, true with 10 hydro_plant and 3 ration_pack", () => {
+    expect(goalsMet("clinic_stock", [], {})).toBe(false);
+    expect(goalsMet("clinic_stock", [], { hydro_plant: 10, ration_pack: 3 })).toBe(true);
+  });
+
+  it("returns false for an unknown quest", () => {
+    expect(goalsMet("nonexistent", [], {})).toBe(false);
+  });
+});
+
+describe("goalText", () => {
+  it("make with id", () => {
+    expect(goalText({ kind: "make", id: "scrap", count: 20 })).toBe("Produce Scrap");
+  });
+
+  it("bring with id", () => {
+    expect(goalText({ kind: "bring", id: "hydro_plant", count: 10 })).toBe("Bring Hydroponic Plant");
+  });
+
+  it("defeat with id", () => {
+    expect(goalText({ kind: "defeat", id: "scrap_crawler", count: 3 })).toBe("Defeat Scrap Crawler");
+  });
+
+  it("defeat without id", () => {
+    expect(goalText({ kind: "defeat", count: 5 })).toBe("Win fights");
+  });
+
+  it("reach with id", () => {
+    expect(goalText({ kind: "reach", id: "dead_coast", count: 1 })).toBe("Reach The Dead Coast");
+  });
+
+  it("reach without id", () => {
+    expect(goalText({ kind: "reach", count: 8 })).toBe("Finish trips");
+  });
+});
+
+describe("rewardText", () => {
+  it("shoreline reward is '20 Credits, 50 Traversal xp'", () => {
+    expect(
+      rewardText({ credits: 20, xp: [{ skill: "traversal", amount: 50 }] }),
+    ).toBe("20 Credits, 50 Traversal xp");
   });
 });
