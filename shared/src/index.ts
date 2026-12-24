@@ -28,3 +28,4 @@ export * from "./combat-config";
 export * from "./combat";
 export * from "./equipment";
 export * from "./shop";
+export * from "./spawns";

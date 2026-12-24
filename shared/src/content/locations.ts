@@ -17,12 +17,19 @@ export const LOCATIONS = registry<LocationDef>()({
     x: 5,
     y: 1,
     links: [{ to: "haven_station", xp: 8 }],
+    spawns: [
+      { enemyId: "scrap_crawler", max: 5, respawnMs: 60000 },
+      { enemyId: "rogue_drone", max: 4, respawnMs: 120000 },
+    ],
   },
   dead_coast: {
     type: "wild",
     x: 8,
     y: 4,
     links: [{ to: "haven_station", xp: 10 }],
+    spawns: [
+      { enemyId: "raider", max: 3, respawnMs: 180000 },
+    ],
   },
 });
 

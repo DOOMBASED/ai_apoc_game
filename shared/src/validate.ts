@@ -42,6 +42,14 @@ export function validateContent(): string[] {
     for (const link of location.links) {
       if (!has(LOCATIONS, link.to)) errors.push(`location ${id}: unknown link target ${link.to}`);
     }
+    const seenEnemies = new Set<string>();
+    for (const spawn of location.spawns ?? []) {
+      if (!has(ENEMIES, spawn.enemyId)) errors.push(`location ${id}: spawn enemyId ${spawn.enemyId} not in ENEMIES`);
+      if (spawn.max < 1) errors.push(`location ${id}: spawn ${spawn.enemyId} max below 1`);
+      if (spawn.respawnMs <= 0) errors.push(`location ${id}: spawn ${spawn.enemyId} respawnMs must be above 0`);
+      if (seenEnemies.has(spawn.enemyId)) errors.push(`location ${id}: duplicate spawn enemyId ${spawn.enemyId}`);
+      seenEnemies.add(spawn.enemyId);
+    }
   }
 
   if (!has(LOCATIONS, START_LOCATION)) {
