@@ -4,7 +4,7 @@ import { and, eq, gt } from "drizzle-orm";
 import { z } from "zod";
 import { START_LOCATION, STARTER_ITEMS, levelForXp, maxHp, validatePointBuy } from "../../../shared/src/index";
 import { db } from "../db/client";
-import { activeActions, equipment, fights, inventory, players, skills, stashes } from "../db/schema";
+import { activeActions, equipment, fights, inventory, players, skills, spawns, stashes } from "../db/schema";
 import { addItem } from "../game/grants";
 import { currentHp } from "../game/hp";
 import { settleIdle } from "../game/idle";
@@ -42,13 +42,14 @@ export const characterProcedures = {
     // Read again: settling can move the player.
     const [player] = await db.select().from(players).where(eq(players.id, id));
     if (!player) throw new TRPCError({ code: "NOT_FOUND" });
-    const [skillRows, items, [active], [fightRow], worn, dropped] = await Promise.all([
+    const [skillRows, items, [active], [fightRow], worn, dropped, spawnRows] = await Promise.all([
       db.select().from(skills).where(eq(skills.playerId, id)),
       db.select().from(inventory).where(eq(inventory.playerId, id)),
       db.select().from(activeActions).where(eq(activeActions.playerId, id)),
       db.select().from(fights).where(eq(fights.playerId, id)),
       db.select().from(equipment).where(eq(equipment.playerId, id)),
       db.select().from(stashes).where(and(eq(stashes.playerId, id), gt(stashes.expiresAt, now))),
+      db.select().from(spawns).where(eq(spawns.playerId, id)),
     ]);
     return {
       name: player.name,
@@ -75,6 +76,7 @@ export const characterProcedures = {
             leg: active.trip?.leg ?? 0,
           }
         : null,
+      spawns: spawnRows.map((s) => ({ locationId: s.locationId, enemyId: s.enemyId, left: s.remaining, updatedAt: s.updatedAt })),
     };
   }),
 };
