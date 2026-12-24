@@ -11,6 +11,7 @@ import {
   planTrip,
   resolveChoice,
   restDurationMs,
+  restedHp,
   routeTerrains,
 } from "../../../shared/src/index";
 import type { TripState } from "../../../shared/src/index";
@@ -18,7 +19,7 @@ import { db } from "../db/client";
 import type { Tx } from "../db/client";
 import { activeActions, encounterLog, fights, players } from "../db/schema";
 import { addItem, addXp, inventoryMap, skillLevel, takeItem } from "../game/grants";
-import { currentHp } from "../game/hp";
+import { currentHp, saveHp } from "../game/hp";
 import { settleIdle } from "../game/idle";
 import { advanceTrip } from "../game/tripflow";
 import type { ActiveRow } from "../game/travel";
@@ -155,9 +156,20 @@ export const actionProcedures = {
   stopAction: authedProcedure.mutation(async ({ ctx }) => {
     const playerId = ctx.player.id;
     return db.transaction(async (tx) => {
-      const { report } = await settled(tx, playerId);
+      const { report, player } = await settled(tx, playerId);
       const [active] = await tx.select().from(activeActions).where(eq(activeActions.playerId, playerId)).for("update");
       if (!active) return { report };
+      if (active.actionId === "rest") {
+        const now = Date.now();
+        const healthLevel = await skillLevel(tx, playerId, "health");
+        const maxHpVal = maxHp(healthLevel, player.attributes.resilience ?? 10);
+        const rested = restedHp(maxHpVal, active.endsAt - now);
+        const current = await currentHp(tx, playerId, now);
+        if (rested > current) await saveHp(tx, playerId, rested, now);
+        await tx.delete(activeActions).where(eq(activeActions.playerId, playerId));
+        report.stop = "stopped";
+        return { report };
+      }
       const def = getAction(active.actionId);
       if (!def) throw new TRPCError({ code: "BAD_REQUEST", message: "Cannot stop this action" });
       for (const stack of def.inputs) await addItem(tx, playerId, stack.itemId, stack.qty);

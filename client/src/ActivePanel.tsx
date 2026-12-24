@@ -40,10 +40,12 @@ export default function ActivePanel({ me, serverNow, run, notify }: Props) {
 
   const secondsLeft = Math.max(0, Math.ceil((active.endsAt - serverNow) / 1000));
 
+  const stop = async () => notify(...reportLines((await api.stopAction.mutate()).report));
+
   if (active.actionId === "rest") {
     return (
       <div>
-        <p>Resting: {secondsLeft}s left</p>
+        <p>Resting: {secondsLeft}s left <button onClick={() => void run(stop)}>Stop</button></p>
         <Bar fraction={(serverNow - active.startedAt) / (active.endsAt - active.startedAt)} label="Resting" />
       </div>
     );
@@ -63,7 +65,6 @@ export default function ActivePanel({ me, serverNow, run, notify }: Props) {
   const label = nameOf("actions", active.actionId);
   const cycleMs = active.endsAt - active.startedAt;
   const fraction = cycleMs > 0 ? (Math.max(0, serverNow - active.startedAt) % cycleMs) / cycleMs : 0;
-  const stop = async () => notify(...reportLines((await api.stopAction.mutate()).report));
 
   return (
     <div>

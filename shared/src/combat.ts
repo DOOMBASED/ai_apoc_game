@@ -74,6 +74,11 @@ export function restDurationMs(hp: number, maxHp: number): number {
   return Math.max(0, maxHp - hp) * REST_MS_PER_HP;
 }
 
+// A part-finished hp does not count.
+export function restedHp(maxHp: number, leftMs: number): number {
+  return maxHp - Math.ceil(Math.max(0, leftMs) / REST_MS_PER_HP);
+}
+
 export function regenHp(hp: number, maxHp: number, elapsedMs: number): number {
   return Math.min(maxHp, hp + Math.floor(Math.max(0, elapsedMs) / REGEN_MS_PER_HP));
 }

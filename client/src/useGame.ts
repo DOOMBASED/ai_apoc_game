@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from "react";
+import { restedHp } from "../../shared/src/index";
 import { reportLines } from "./report";
 import { api } from "./trpc";
 import type { Me } from "./types";
@@ -74,13 +75,18 @@ export function useGame() {
       });
   }, [due, now, load]);
 
-  // Reload every 30 seconds while hp is regenerating, so the bar stays current.
+  // Reload every 10 seconds while hp is regenerating, so the bar stays current.
   const healing = !!me && !me.fight && me.hp < me.maxHp;
   useEffect(() => {
     if (!healing) return;
-    const id = setInterval(() => load().catch(fail), 30000);
+    const id = setInterval(() => load().catch(fail), 10000);
     return () => clearInterval(id);
   }, [healing, load]);
 
-  return { me, log, error, serverNow, run, notify };
+  const shown =
+    me && me.active?.actionId === "rest"
+      ? { ...me, hp: Math.max(me.hp, restedHp(me.maxHp, active!.endsAt - serverNow)) }
+      : me;
+
+  return { me: shown, log, error, serverNow, run, notify };
 }
