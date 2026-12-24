@@ -21,6 +21,10 @@ describe("auth guard", () => {
     await expect(anonymous.stopAction()).rejects.toMatchObject({ code: "UNAUTHORIZED" });
   });
 
+  it("rejects startFight without a player", async () => {
+    await expect(anonymous.startFight({ enemyId: "scrap_crawler" })).rejects.toMatchObject({ code: "UNAUTHORIZED" });
+  });
+
   it("rejects attack without a player", async () => {
     await expect(anonymous.attack()).rejects.toMatchObject({ code: "UNAUTHORIZED" });
   });
