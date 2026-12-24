@@ -5,6 +5,7 @@ import { ACTIONS } from "./content/actions";
 import { LOCATIONS } from "./content/locations";
 import { ENEMIES, LOOT_TABLES } from "./content/enemies";
 import { NPCS } from "./content/npcs";
+import { QUESTS } from "./content/quests";
 import { PRESETS } from "./content/presets";
 import { PRODUCTS } from "./content/products";
 import { MAP_ROWS } from "./content/map";
@@ -91,6 +92,36 @@ export function validateContent(): string[] {
     }
     if (npc.buys.includes("tool")) errors.push(`npc ${id}: cannot buy tools`);
     if (npc.sells.length === 0 && npc.buys.length === 0) errors.push(`npc ${id}: neither sells nor buys anything`);
+  }
+
+  for (const [id, quest] of Object.entries(QUESTS)) {
+    if (!has(NPCS, quest.npcId)) errors.push(`quest ${id}: unknown npcId ${quest.npcId}`);
+    for (const afterId of quest.after) {
+      if (afterId === id) errors.push(`quest ${id}: after references itself`);
+      else if (!has(QUESTS, afterId)) errors.push(`quest ${id}: after references unknown quest ${afterId}`);
+    }
+    if (quest.daily && quest.after.length > 0) errors.push(`quest ${id}: daily quest has after`);
+    if (quest.goals.length === 0) errors.push(`quest ${id}: has no goals`);
+    for (const goal of quest.goals) {
+      if (goal.count < 1) errors.push(`quest ${id}: goal ${goal.kind} count below 1`);
+      if (goal.kind === "make") {
+        if (goal.id && !has(ITEMS, goal.id)) errors.push(`quest ${id}: goal make unknown item ${goal.id}`);
+      } else if (goal.kind === "bring") {
+        if (!goal.id) errors.push(`quest ${id}: goal bring has no id`);
+        else if (!has(ITEMS, goal.id)) errors.push(`quest ${id}: goal bring unknown item ${goal.id}`);
+      } else if (goal.kind === "defeat") {
+        if (goal.id && !has(ENEMIES, goal.id)) errors.push(`quest ${id}: goal defeat unknown enemy ${goal.id}`);
+      } else if (goal.kind === "reach") {
+        if (goal.id && !has(LOCATIONS, goal.id)) errors.push(`quest ${id}: goal reach unknown location ${goal.id}`);
+      }
+    }
+    for (const item of quest.reward.items ?? []) {
+      if (!has(ITEMS, item.itemId)) errors.push(`quest ${id}: reward item ${item.itemId} not in ITEMS`);
+      else if (ITEMS[item.itemId as keyof typeof ITEMS]?.type === "tool") errors.push(`quest ${id}: reward item ${item.itemId} is a tool`);
+    }
+    for (const xpEntry of quest.reward.xp ?? []) {
+      if (!has(SKILLS, xpEntry.skill)) errors.push(`quest ${id}: reward xp skill ${xpEntry.skill} not in SKILLS`);
+    }
   }
 
   for (const [id, entries] of Object.entries(LOOT_TABLES)) {
