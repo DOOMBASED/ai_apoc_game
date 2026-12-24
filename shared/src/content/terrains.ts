@@ -12,7 +12,7 @@ export const TERRAINS = registry<TerrainDef>()({
       { encounterId: "scrap_cache", weight: 10 },
       { encounterId: "wandering_trader", weight: 3 },
       { encounterId: "crashed_courier", weight: 1 },
-      { encounterId: "ambush_raiders", weight: 5 },
+      { encounterId: "ambush_raiders", weight: 2 },
     ],
   },
   ruins: {

@@ -4,7 +4,7 @@ import type { EnemyDef, LootEntry } from "../types";
 export const ENEMIES = registry<EnemyDef>()({
   scrap_crawler: { locationId: "rustfield_ruins", hp: 10, attack: 2, defence: 1, strength: 1, lootTable: "crawler_drops" },
   rogue_drone: { locationId: "rustfield_ruins", hp: 18, attack: 4, defence: 3, strength: 3, lootTable: "drone_drops" },
-  raider: { locationId: "dead_coast", hp: 30, attack: 6, defence: 5, strength: 6, lootTable: "raider_drops" },
+  raider: { locationId: "dead_coast", hp: 26, attack: 5, defence: 4, strength: 5, lootTable: "raider_drops" },
 });
 
 export type EnemyId = keyof typeof ENEMIES;
