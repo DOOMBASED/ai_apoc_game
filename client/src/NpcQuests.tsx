@@ -54,7 +54,6 @@ export default function NpcQuests({ me, npcId, run, notify }: Props) {
         const status = row?.status ?? null;
         const problem = status === "active" ? null : acceptProblem(questId, me.quests, me.day);
         const progress = row?.progress ?? [];
-        const hasInventory = status === "active" || status === "dropped";
 
         return (
           <div key={questId}>
@@ -62,7 +61,7 @@ export default function NpcQuests({ me, npcId, run, notify }: Props) {
             <div>{descOf("quests", questId)}</div>
             {quest.goals.map((goal, i) => {
               const n =
-                goal.kind === "bring" && hasInventory
+                goal.kind === "bring"
                   ? Math.min(inventory[goal.id ?? ""] ?? 0, goal.count)
                   : progress[i] ?? 0;
               return (

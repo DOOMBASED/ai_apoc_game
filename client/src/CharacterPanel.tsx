@@ -3,6 +3,7 @@ import "./stats.css";
 import { reportLines } from "./report";
 import { api } from "./trpc";
 import GearPanel, { EquipButton } from "./GearPanel";
+import QuestLog from "./QuestLog";
 import type { Me, Run, Notify } from "./types";
 
 const GROUPS = ["gathering", "artisan", "support", "combat"] as const;
@@ -45,6 +46,7 @@ export default function CharacterPanel({ me, run, notify }: { me: Me; run: Run; 
           ))}
         </div>
       </details>
+      <QuestLog me={me} run={run} notify={notify} />
       <GearPanel me={me} run={run} notify={notify} />
       <h3>Inventory</h3>
       <ul className="slots">
