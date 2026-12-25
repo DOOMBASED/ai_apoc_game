@@ -1,5 +1,6 @@
 import { nameOf, getEnemy, getItem, START_LOCATION } from "../../shared/src/index";
 import { api } from "./trpc";
+import { achievementLines } from "./report";
 import type { Me, Notify, Run } from "./types";
 import Bar from "./Bar";
 
@@ -25,6 +26,7 @@ export default function FightPanel({ me, fight, run, notify }: Props) {
       const result = await api.attack.mutate();
       if (result.crit) notify("Critical hit!");
       notifyOutcome(result.outcome, notify);
+      notify(...achievementLines(result.achievements));
     });
 
   const handleFlee = async () =>

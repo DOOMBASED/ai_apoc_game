@@ -1,4 +1,4 @@
-import { nameOf } from "../../shared/src/index";
+import { ACHIEVEMENTS, nameOf, rewardText } from "../../shared/src/index";
 import type { Me } from "./types";
 
 // Turns a server report into log lines.
@@ -17,5 +17,26 @@ export function reportLines(report: Me["report"]): string[] {
   if (report.event === "arrived") lines.push(`You arrive at ${nameOf("locations", report.placeId ?? "")}.`);
   if (report.event === "rested") lines.push("You finish resting.");
   if (report.event === "fight") lines.push("You are ambushed!");
+  if (report.achievements) {
+    for (const id of report.achievements) {
+      const entry = Object.entries(ACHIEVEMENTS).find(([key]) => key === id);
+      if (entry) {
+        const [achievementId, def] = entry;
+        lines.push(`Achievement: ${nameOf("achievements", achievementId)} (${rewardText(def.reward)})`);
+      }
+    }
+  }
+  return lines;
+}
+
+export function achievementLines(ids: string[]): string[] {
+  const lines: string[] = [];
+  for (const id of ids) {
+    const entry = Object.entries(ACHIEVEMENTS).find(([key]) => key === id);
+    if (entry) {
+      const [achievementId, def] = entry;
+      lines.push(`Achievement: ${nameOf("achievements", achievementId)} (${rewardText(def.reward)})`);
+    }
+  }
   return lines;
 }
