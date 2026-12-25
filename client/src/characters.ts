@@ -39,3 +39,14 @@ export function switchCharacter(token: string | null): void {
   }
   window.location.reload();
 }
+
+const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
+
+export function takeTokenFromLink(): void {
+  const hash = window.location.hash;
+  if (!hash.startsWith("#token=")) return;
+  const token = hash.slice(7);
+  if (!UUID_RE.test(token)) return;
+  localStorage.setItem("token", token);
+  window.history.replaceState(null, "", window.location.pathname);
+}
