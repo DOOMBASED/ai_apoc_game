@@ -10,6 +10,7 @@ interface Props {
 const TOGGLES = [
   ["crt", "Scanlines and glow"],
   ["typed", "Typed text"],
+  ["keySound", "Key sounds"],
   ["reduceMotion", "Reduced motion"],
 ] as const;
 

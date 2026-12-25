@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { setKeySound } from "./sound";
 
 export const PALETTES = ["green", "amber", "white"] as const;
 
@@ -6,6 +7,7 @@ export interface Settings {
   palette: (typeof PALETTES)[number];
   crt: boolean;
   typed: boolean;
+  keySound: boolean;
   reduceMotion: boolean;
 }
 
@@ -21,6 +23,7 @@ export function loadSettings(): Settings {
     palette: PALETTES.find((p) => p === saved.palette) ?? "green",
     crt: typeof saved.crt === "boolean" ? saved.crt : false,
     typed: typeof saved.typed === "boolean" ? saved.typed : true,
+    keySound: typeof saved.keySound === "boolean" ? saved.keySound : false,
     reduceMotion:
       typeof saved.reduceMotion === "boolean" ? saved.reduceMotion : window.matchMedia("(prefers-reduced-motion: reduce)").matches,
   };
@@ -34,6 +37,7 @@ export function applySettings(settings: Settings): void {
   else delete data.crt;
   if (settings.reduceMotion) data.motion = "reduced";
   else delete data.motion;
+  setKeySound(settings.keySound);
 }
 
 export function useSettings(): [Settings, (next: Settings) => void] {
