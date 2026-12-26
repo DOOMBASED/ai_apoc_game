@@ -26,7 +26,6 @@ export default function ActivePanel({ me, serverNow, run, notify }: Props) {
           const key = `${pendingId}:${choice.id}`;
           const choose = async () => {
             const result = await api.resolveEncounter.mutate({ choiceId: choice.id });
-            const key = `${pendingId}:${choice.id}`;
             const title = descOf("choices", result.success ? key : `${key}:fail`);
             const lines: string[] = [title];
             const outcome = result.success ? choice.success : choice.failure;
