@@ -58,18 +58,18 @@ const items: Record<ItemId, TextEntry> = {
 };
 
 const actions: Record<ActionId, TextEntry> = {
-  scavenge_scrap: { name: "Scavenge scrap" },
-  extract_ore: { name: "Extract metal ore" },
-  siphon_water: { name: "Siphon water" },
-  grow_plants: { name: "Grow plants" },
-  cook_ration: { name: "Prepare ration pack" },
-  smelt_steel: { name: "Smelt steel" },
-  craft_pistol: { name: "Fabricate scrap pistol" },
-  craft_emitter: { name: "Fabricate shock emitter" },
-  craft_vest: { name: "Fabricate plated vest" },
-  strip_circuits: { name: "Strip circuit boards" },
-  drain_cells: { name: "Drain power cells" },
-  craft_rifle: { name: "Fabricate arc rifle" },
+  scavenge_scrap: { name: "Scavenge scrap", desc: "You start picking through the rubble for anything worth keeping." },
+  extract_ore: { name: "Extract metal ore", desc: "You swing the pick at a seam of ore in the broken ground." },
+  siphon_water: { name: "Siphon water", desc: "You hook the siphon kit to a pipe and let it drip." },
+  grow_plants: { name: "Grow plants", desc: "You tend the trays under the grow lamps." },
+  cook_ration: { name: "Prepare ration pack", desc: "You boil the water and press the plants into rations." },
+  smelt_steel: { name: "Smelt steel", desc: "You feed ore into the furnace and wait for it to run." },
+  craft_pistol: { name: "Fabricate scrap pistol", desc: "You lay out the parts of a pistol on the bench." },
+  craft_emitter: { name: "Fabricate shock emitter", desc: "You start winding the coil of an emitter." },
+  craft_vest: { name: "Fabricate plated vest", desc: "You start riveting plates onto a vest." },
+  strip_circuits: { name: "Strip circuit boards", desc: "You pry the panels open and start pulling boards." },
+  drain_cells: { name: "Drain power cells", desc: "You clip the siphon kit to a cell and watch the needle climb." },
+  craft_rifle: { name: "Fabricate arc rifle", desc: "You lay out the boards and cells and start on the rifle." },
 };
 
 const locations: Record<LocationId, TextEntry> = {

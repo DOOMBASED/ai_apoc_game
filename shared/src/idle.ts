@@ -15,11 +15,12 @@ export interface IdleReport {
   awayMs: number;
   event: IdleEvent | null;
   placeId: string | null;
+  encounterId: string | null;
   achievements: string[];
 }
 
 export function emptyReport(awayMs: number): IdleReport {
-  return { cycles: 0, items: {}, xp: {}, stop: null, awayMs, event: null, placeId: null, achievements: [] };
+  return { cycles: 0, items: {}, xp: {}, stop: null, awayMs, event: null, placeId: null, encounterId: null, achievements: [] };
 }
 
 export interface CycleInput {
