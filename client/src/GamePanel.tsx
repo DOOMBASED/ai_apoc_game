@@ -6,7 +6,7 @@ import SettingsPanel from "./SettingsPanel";
 import { useSettings } from "./settings";
 import CharacterPanel from "./CharacterPanel";
 import TopBar from "./TopBar";
-import type { Me, Notify, Run } from "./types";
+import type { Me, LogLine, Notify, Run } from "./types";
 import { typingMood } from "../../shared/src/typing";
 import "./layout.css";
 
@@ -15,7 +15,7 @@ interface Props {
   serverNow: number;
   run: Run;
   notify: Notify;
-  log: string[];
+  log: LogLine[];
 }
 
 export default function GamePanel({ me, serverNow, run, notify, log }: Props) {

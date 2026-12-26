@@ -2,13 +2,13 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { restedHp } from "../../shared/src/index";
 import { reportLines } from "./report";
 import { api } from "./trpc";
-import type { Me } from "./types";
+import type { Me, LogLine } from "./types";
 import { rememberCharacter } from "./characters";
 
 // Holds the player, the message log and the server clock, and reloads when a timer ends.
 export function useGame() {
   const [me, setMe] = useState<Me | null>(null);
-  const [log, setLog] = useState<string[]>([]);
+  const [log, setLog] = useState<LogLine[]>([]);
   const [error, setError] = useState("");
   const [clockOffset, setClockOffset] = useState(0);
   const [now, setNow] = useState(() => Date.now());
@@ -16,9 +16,16 @@ export function useGame() {
   const refreshing = useRef(false);
   const lastRefresh = useRef(0);
 
+  const logIdRef = useRef(0);
+
   const notify = useCallback((...lines: string[]) => {
     const added = lines.filter(Boolean);
-    if (added.length > 0) setLog((old) => [...old, ...added].slice(-50));
+    if (added.length > 0) {
+      const idStart = logIdRef.current;
+      logIdRef.current += added.length;
+      const newLines: LogLine[] = added.map((text, i) => ({ id: idStart + i + 1, text }));
+      setLog((old) => [...old, ...newLines].slice(-50));
+    }
   }, []);
 
   const load = useCallback(async () => {
