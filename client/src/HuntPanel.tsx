@@ -12,6 +12,8 @@ interface Props {
 
 export default function HuntPanel({ me, serverNow, run, notify }: Props) {
   const spawns = getLocation(me.locationId)?.spawns;
+  const bossId = getLocation(me.locationId)?.bossId;
+  const cleared = me.cleared.includes(me.locationId);
   if (!spawns || spawns.length === 0) return null;
 
   const busy = me.active !== null;
@@ -24,7 +26,7 @@ export default function HuntPanel({ me, serverNow, run, notify }: Props) {
   return (
     <>
       <h3>Enemies</h3>
-      {spawns.map((def) => {
+      {spawns.filter((def) => cleared || def.enemyId === bossId).map((def) => {
         const row = me.spawns.find(
           (s) => s.locationId === me.locationId && s.enemyId === def.enemyId,
         );

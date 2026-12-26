@@ -9,6 +9,7 @@ export default function MapPanel({ me, serverNow, run, notify }: { me: Me; serve
   const from = getLocation(me.locationId);
   const linkedIds = new Set(from?.links.map((l) => l.to) ?? []);
   const busy = me.active !== null;
+  const isUnlocked = (id: string) => me.unlocked.includes(id) || id === me.locationId;
 
   const travel = (toLocationId: string) => async () => {
     const result = await api.travel.mutate({ toLocationId });
@@ -32,7 +33,7 @@ export default function MapPanel({ me, serverNow, run, notify }: { me: Me; serve
     return (
       <>
         <h3>Travel</h3>
-        {[...linkedIds].map((id) => (
+        {[...linkedIds].filter(isUnlocked).map((id) => (
           <button key={id} disabled={busy} onClick={() => void run(travel(id))}>
             Travel to {nameOf("locations", id)}
           </button>
@@ -48,7 +49,7 @@ export default function MapPanel({ me, serverNow, run, notify }: { me: Me; serve
         aria-hidden="true"
         style={{ position: "absolute", left, top, width: 14, height: 14, borderRadius: "50%", background: "var(--warn)", transform: "translate(-50%, -50%)" }}
       />
-      {Object.entries(LOCATIONS).map(([id, loc]) => {
+      {Object.entries(LOCATIONS).filter(([id]) => isUnlocked(id)).map(([id, loc]) => {
         const linked = linkedIds.has(id);
         const isPlayer = id === me.locationId;
         return (

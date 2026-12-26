@@ -26,6 +26,8 @@ export default function MainPanel({ me, serverNow, run, notify }: Props) {
   const [openNpcId, setOpenNpcId] = useState<string | null>(null);
   const busy = me.active !== null;
   const actionsHere = Object.entries(ACTIONS).filter(([, a]) => a.locationId === me.locationId);
+  const cleared = me.cleared.includes(me.locationId);
+  const bossId = getLocation(me.locationId)?.bossId;
   const start = (actionId: string) => async () => notify(...reportLines((await api.startAction.mutate({ actionId })).report));
   const rest = async () => {
     const result = await api.rest.mutate();
@@ -46,9 +48,12 @@ export default function MainPanel({ me, serverNow, run, notify }: Props) {
           <ActivePanel me={me} serverNow={serverNow} run={run} notify={notify} />
           <StashNotice me={me} serverNow={serverNow} run={run} notify={notify} />
           <h3>Actions</h3>
+          {!travelling && !cleared && bossId && (
+            <p>{nameOf("enemies", bossId)} guards this place. Defeat it to work here.</p>
+          )}
           {actionsHere.map(([id, def]) => (
             <div key={id}>
-              <button disabled={busy} onClick={() => void run(start(id))}>{nameOf("actions", id)}</button>
+              <button disabled={busy || !cleared} onClick={() => void run(start(id))}>{nameOf("actions", id)}</button>
               <span className="rate">{rateText(def, me)}</span>
             </div>
           ))}
