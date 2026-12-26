@@ -47,35 +47,39 @@ export default function MainPanel({ me, serverNow, run, notify }: Props) {
         <>
           <ActivePanel me={me} serverNow={serverNow} run={run} notify={notify} />
           <StashNotice me={me} serverNow={serverNow} run={run} notify={notify} />
-          <h3>Actions</h3>
-          {!travelling && !cleared && bossId && (
-            <p>{nameOf("enemies", bossId)} guards this place. Defeat it to work here.</p>
-          )}
-          {actionsHere.map(([id, def]) => (
-            <div key={id}>
-              <button disabled={busy || !cleared} onClick={() => void run(start(id))}>{nameOf("actions", id)}</button>
-              <span className="rate">{rateText(def, me)}</span>
-              {def.inputs.length > 0 && (
-                <div className="level">
-                  Needs: {def.inputs.map((input, idx) => {
-                    const have = me.inventory.find(i => i.itemId === input.itemId)?.qty ?? 0;
-                    return (
-                      <>
-                        {idx > 0 && ", "}
-                        <span key={input.itemId} className={have < input.qty ? "error" : undefined}>
-                          {nameOf("items", input.itemId)} {have}/{input.qty}
-                        </span>
-                      </>
-                    );
-                  })}
+          {!travelling && (
+            <>
+              <h3>Actions</h3>
+              {!cleared && bossId && (
+                <p>{nameOf("enemies", bossId)} guards this place. Defeat it to work here.</p>
+              )}
+              {actionsHere.map(([id, def]) => (
+                <div key={id}>
+                  <button disabled={busy || !cleared} onClick={() => void run(start(id))}>{nameOf("actions", id)}</button>
+                  <span className="rate">{rateText(def, me)}</span>
+                  {def.inputs.length > 0 && (
+                    <div className="level">
+                      Needs: {def.inputs.map((input, idx) => {
+                        const have = me.inventory.find(i => i.itemId === input.itemId)?.qty ?? 0;
+                        return (
+                          <>
+                            {idx > 0 && ", "}
+                            <span key={input.itemId} className={have < input.qty ? "error" : undefined}>
+                              {nameOf("items", input.itemId)} {have}/{input.qty}
+                            </span>
+                          </>
+                        );
+                      })}
+                    </div>
+                  )}
+                </div>
+              ))}
+              {getLocation(me.locationId)?.type === "town" && me.hp < me.maxHp && (
+                <div>
+                  <button disabled={busy} onClick={() => void run(rest)}>Rest</button>
                 </div>
               )}
-            </div>
-          ))}
-          {getLocation(me.locationId)?.type === "town" && me.hp < me.maxHp && (
-            <div>
-              <button disabled={busy} onClick={() => void run(rest)}>Rest</button>
-            </div>
+            </>
           )}
           {!travelling && (
             <HuntPanel me={me} serverNow={serverNow} run={run} notify={notify} />
