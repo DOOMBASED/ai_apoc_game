@@ -53,6 +53,10 @@ export interface LocationDef {
   y: number;
   links: LocationLink[];
   spawns?: SpawnDef[];
+  // Quest a player must complete before they can travel here.
+  unlockQuest?: string;
+  // Enemy that must be defeated once before this location can be accessed.
+  bossId?: string;
 }
 
 export interface Cell {

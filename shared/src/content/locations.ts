@@ -10,6 +10,7 @@ export const LOCATIONS = registry<LocationDef>()({
     links: [
       { to: "rustfield_ruins", xp: 8 },
       { to: "dead_coast", xp: 10 },
+      { to: "substation_nine", xp: 9 },
     ],
   },
   rustfield_ruins: {
@@ -30,6 +31,13 @@ export const LOCATIONS = registry<LocationDef>()({
     spawns: [
       { enemyId: "raider", max: 3, respawnMs: 180000 },
     ],
+  },
+  substation_nine: {
+    type: "ambush",
+    x: 4,
+    y: 4,
+    links: [{ to: "haven_station", xp: 9 }],
+    unlockQuest: "safe_road",
   },
 });
 

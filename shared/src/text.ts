@@ -73,6 +73,7 @@ const locations: Record<LocationId, TextEntry> = {
   haven_station: { name: "Haven Station", desc: "A fortified rail hub that the last settlers call home." },
   rustfield_ruins: { name: "Rustfield Ruins", desc: "A collapsed factory district. Scrap crawlers nest here." },
   dead_coast: { name: "The Dead Coast", desc: "A toxic shoreline with pipes that still hold fluids." },
+  substation_nine: { name: "Substation Nine", desc: "A dead power station. Something in the dark still draws current." },
 };
 
 const enemies: Record<EnemyId, TextEntry> = {
