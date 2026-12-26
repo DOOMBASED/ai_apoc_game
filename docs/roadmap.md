@@ -29,6 +29,14 @@ Steps are in build order, and each is built as its own task. Read only the step 
 - Titles, a collection log (rare finds and pets), companions.
 - Keyboard shortcuts: number keys start the listed actions, S stops, T opens travel.
 - An action queue: one next action that starts when the current one stops.
+- Augments and total level. Special upgrades the player picks while gaining levels. "Augments" is a display name only.
+  - Total level is the sum of all skill levels. An untrained skill counts as level 1.
+  - Every 5 total levels gained above the starting total give one point. The server works points out from xp and never stores them, so existing characters get theirs too. The starting total is the number of skills, not a fixed 14.
+  - One point unlocks one augment for good. Up to 6 unlocked augments can be active at once. Swapping an active one is done in a town and costs credits.
+  - Three branches: Gathering and Crafting, Combat, and Travel. Stronger augments also need a level in a related skill, for example Fabrication 10.
+  - Effects should change play, not only numbers. Examples: a chance of double output, a chance to keep materials when crafting, keeping one worn item after a defeat, a better flee chance.
+  - Augments are data in a content registry, with names in text.ts. Effects are shared pure functions with tests, and the server applies them. Only unlocked and active augments are stored.
+- Faster work from skill levels. Each level above 1 in an action's skill shortens its gathering or crafting time by 1%. Add this to the attribute bonus and any speed augments, and keep the total time at or above 50% of the base time. The rates shown in the client must use the same formula. Balance this together with Augments.
 
 ## Assets (alongside any step)
 - Images: client/public/assets/{items,enemies,locations,portraits}/<id>.webp. A test lists content ids with no image; the UI shows a placeholder meanwhile.
