@@ -1,4 +1,4 @@
-import { descOf, getEncounter, nameOf, tripProgress } from "../../shared/src/index";
+import { descOf, gainText, getEncounter, nameOf, tripProgress } from "../../shared/src/index";
 import Bar from "./Bar";
 import { reportLines } from "./report";
 import { api } from "./trpc";
@@ -26,7 +26,18 @@ export default function ActivePanel({ me, serverNow, run, notify }: Props) {
           const key = `${pendingId}:${choice.id}`;
           const choose = async () => {
             const result = await api.resolveEncounter.mutate({ choiceId: choice.id });
-            notify(descOf("choices", result.success ? key : `${key}:fail`), ...reportLines(result.report));
+            const key = `${pendingId}:${choice.id}`;
+            const title = descOf("choices", result.success ? key : `${key}:fail`);
+            const lines: string[] = [title];
+            const outcome = result.success ? choice.success : choice.failure;
+            const xpMap = outcome?.xp ? { [outcome.xp.skill]: outcome.xp.amount } : {};
+            const gain = gainText(outcome?.items ?? [], xpMap);
+            if (gain) lines.push(`You gain ${gain}.`);
+            if (outcome?.delayMs && outcome.delayMs > 0) {
+              lines.push(`This costs you ${Math.ceil(outcome.delayMs / 1000)} seconds.`);
+            }
+            lines.push(...reportLines(result.report));
+            notify(...lines);
           };
           return (
             <button key={choice.id} onClick={() => void run(choose)}>
