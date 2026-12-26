@@ -48,7 +48,7 @@ export default function MapPanel({ me, serverNow, run, notify }: { me: Me; serve
       <img src="/assets/map.webp" alt="World map" style={{ display: "block", width: "100%" }} onError={() => setFailed(true)} />
       <div
         aria-hidden="true"
-        style={{ position: "absolute", left, top, width: 14, height: 14, borderRadius: "50%", background: "var(--warn)", transform: "translate(-50%, -50%)" }}
+        style={{ position: "absolute", left, top, width: 14, height: 14, borderRadius: "50%", background: "var(--warn)", zIndex: 1, transform: "translate(-50%, -50%)" }}
       />
       {Object.entries(LOCATIONS).filter(([id]) => isUnlocked(id)).map(([id, loc]) => {
         const left = `${((loc.x + 0.5) / MAP_ROWS[0].length) * 100}%`;
