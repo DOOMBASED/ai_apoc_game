@@ -2,12 +2,13 @@ import { randomUUID } from "node:crypto";
 import { TRPCError } from "@trpc/server";
 import { and, eq, gt } from "drizzle-orm";
 import { z } from "zod";
-import { START_LOCATION, STARTER_ITEMS, levelForXp, maxHp, validatePointBuy, dayKey, liveQuests } from "../../../shared/src/index";
+import type { QuestRow } from "../../../shared/src/index";
+import { START_LOCATION, STARTER_ITEMS, levelForXp, maxHp, validatePointBuy, dayKey, liveQuests, LOCATIONS, isUnlocked, isCleared } from "../../../shared/src/index";
 import { db } from "../db/client";
 import { activeActions, equipment, fights, inventory, players, skills, spawns, stashes } from "../db/schema";
 import { addItem } from "../game/grants";
 import { currentHp } from "../game/hp";
-import { loadAchievements, loadQuests } from "../game/progress";
+import { loadAchievements, loadQuests, loadCounts } from "../game/progress";
 import { settleIdle } from "../game/idle";
 import { authedProcedure, publicProcedure } from "../trpc";
 
@@ -43,7 +44,11 @@ export const characterProcedures = {
     // Read again: settling can move the player.
     const [player] = await db.select().from(players).where(eq(players.id, id));
     if (!player) throw new TRPCError({ code: "NOT_FOUND" });
-    const questRows = await db.transaction((tx) => loadQuests(tx, id));
+    const [questRows, counts] = await db.transaction(async (tx) => {
+      const qr = await loadQuests(tx, id);
+      const c = await loadCounts(tx, id);
+      return [qr, c] as [QuestRow[], Record<string, number>];
+    });
     const [skillRows, items, [active], [fightRow], worn, dropped, spawnRows] = await Promise.all([
       db.select().from(skills).where(eq(skills.playerId, id)),
       db.select().from(inventory).where(eq(inventory.playerId, id)),
@@ -53,6 +58,8 @@ export const characterProcedures = {
       db.select().from(stashes).where(and(eq(stashes.playerId, id), gt(stashes.expiresAt, now))),
       db.select().from(spawns).where(eq(spawns.playerId, id)),
     ]);
+    const unlocked = Object.keys(LOCATIONS).filter((id) => isUnlocked(id, questRows));
+    const cleared = Object.keys(LOCATIONS).filter((id) => isCleared(id, counts));
     return {
       name: player.name,
       serverNow: now,
@@ -82,6 +89,8 @@ export const characterProcedures = {
           }
         : null,
       spawns: spawnRows.map((s) => ({ locationId: s.locationId, enemyId: s.enemyId, left: s.remaining, updatedAt: s.updatedAt })),
+      unlocked,
+      cleared,
     };
   }),
 };

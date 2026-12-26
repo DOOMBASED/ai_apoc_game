@@ -6,6 +6,8 @@ import {
   getAction,
   getLocation,
   getSkill,
+  isCleared,
+  isUnlocked,
   maxHp,
   meetsRequirements,
   planTrip,
@@ -20,6 +22,7 @@ import type { Tx } from "../db/client";
 import { activeActions, encounterLog, fights, players } from "../db/schema";
 import { addItem, addXp, inventoryMap, skillLevel, takeItem } from "../game/grants";
 import { currentHp, saveHp } from "../game/hp";
+import { loadCounts, loadQuests } from "../game/progress";
 import { settleIdle } from "../game/idle";
 import { advanceTrip } from "../game/tripflow";
 import type { ActiveRow } from "../game/travel";
@@ -80,6 +83,10 @@ export const actionProcedures = {
       const playerId = ctx.player.id;
       return db.transaction(async (tx) => {
         const { report, player } = await settled(tx, playerId);
+        const counts = await loadCounts(tx, playerId);
+        if (!isCleared(player.locationId, counts)) {
+          throw new TRPCError({ code: "BAD_REQUEST", message: "This place is not safe yet" });
+        }
         const reason = meetsRequirements(def, {
           locationId: player.locationId,
           skillLevel: await skillLevel(tx, playerId, def.skill),
@@ -126,6 +133,10 @@ export const actionProcedures = {
         const there = getLocation(input.toLocationId);
         if (!here || !there || !here.links.some((l) => l.to === input.toLocationId)) {
           throw new TRPCError({ code: "BAD_REQUEST", message: "No route there" });
+        }
+        const rows = await loadQuests(tx, playerId);
+        if (!isUnlocked(input.toLocationId, rows)) {
+          throw new TRPCError({ code: "BAD_REQUEST", message: "You cannot go there yet" });
         }
         const seenRows = await tx.select().from(encounterLog).where(eq(encounterLog.playerId, playerId));
         const legs = planTrip({

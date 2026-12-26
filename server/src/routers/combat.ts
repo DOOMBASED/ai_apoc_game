@@ -5,9 +5,10 @@ import { settleInPlace } from "../game/ready";
 import { loadFight, saveFight } from "../game/fightstate";
 import { nextFight } from "../game/fight";
 import { settleWin, settleLoss, settleFlee } from "../game/settle";
+import { loadCounts } from "../game/progress";
 import { z } from "zod";
 import { TRPCError } from "@trpc/server";
-import { getItem, healAmount, getLocation, getEnemy } from "../../../shared/src/index";
+import { getItem, healAmount, getLocation, getEnemy, isCleared } from "../../../shared/src/index";
 import { takeItem } from "../game/grants";
 import { currentHp, saveHp } from "../game/hp";
 import { takeSpawn } from "../game/spawns";
@@ -39,6 +40,11 @@ export const combatProcedures = {
         const enemy = getEnemy(input.enemyId);
         if (!spawnDef || !enemy)
           throw new TRPCError({ code: "BAD_REQUEST", message: "There is no such enemy here" });
+
+        const counts = await loadCounts(tx, playerId);
+        const bossId = location?.bossId;
+        if (!isCleared(player.locationId, counts) && bossId && input.enemyId !== bossId)
+          throw new TRPCError({ code: "BAD_REQUEST", message: "Something bigger is in the way" });
 
         if (!(await takeSpawn(tx, playerId, player.locationId, spawnDef, now)))
           throw new TRPCError({ code: "BAD_REQUEST", message: "None left right now" });
