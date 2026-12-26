@@ -55,6 +55,21 @@ export default function MainPanel({ me, serverNow, run, notify }: Props) {
             <div key={id}>
               <button disabled={busy || !cleared} onClick={() => void run(start(id))}>{nameOf("actions", id)}</button>
               <span className="rate">{rateText(def, me)}</span>
+              {def.inputs.length > 0 && (
+                <div className="level">
+                  Needs: {def.inputs.map((input, idx) => {
+                    const have = me.inventory.find(i => i.itemId === input.itemId)?.qty ?? 0;
+                    return (
+                      <>
+                        {idx > 0 && ", "}
+                        <span key={input.itemId} className={have < input.qty ? "error" : undefined}>
+                          {nameOf("items", input.itemId)} {have}/{input.qty}
+                        </span>
+                      </>
+                    );
+                  })}
+                </div>
+              )}
             </div>
           ))}
           {getLocation(me.locationId)?.type === "town" && me.hp < me.maxHp && (
