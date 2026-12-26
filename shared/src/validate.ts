@@ -51,6 +51,18 @@ export function validateContent(): string[] {
       if (seenEnemies.has(spawn.enemyId)) errors.push(`location ${id}: duplicate spawn enemyId ${spawn.enemyId}`);
       seenEnemies.add(spawn.enemyId);
     }
+    if (location.unlockQuest && !has(QUESTS, location.unlockQuest)) {
+      errors.push(`location ${id}: unlockQuest ${location.unlockQuest} not in QUESTS`);
+    }
+    if (location.bossId) {
+      const spawnIds = new Set(location.spawns?.map((s) => s.enemyId) ?? []);
+      if (!spawnIds.has(location.bossId)) {
+        errors.push(`location ${id}: bossId ${location.bossId} not in spawns`);
+      }
+    }
+    if (id === START_LOCATION && location.unlockQuest) {
+      errors.push(`location ${id}: START_LOCATION must not have unlockQuest`);
+    }
   }
 
   if (!has(LOCATIONS, START_LOCATION)) {
