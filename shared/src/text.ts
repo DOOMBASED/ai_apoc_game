@@ -102,6 +102,7 @@ const quests: Record<QuestId, TextEntry> = {
   clinic_stock: { name: "Clinic Stock", desc: "The cabinet is nearly bare. Bring me plants and rations." },
   bad_water: { name: "Bad Water", desc: "The pipes still run. Fill my drums before the tide does." },
   safe_road: { name: "Safe Road", desc: "Raiders sit on the road and call it a toll. Clear them out and I will show you another way inland." },
+  lights_out: { name: "Lights Out", desc: "Tam's road ends at Substation Nine, and something there still has power. Turn it off." },
   daily_scrap: { name: "Daily: Scrap", desc: "The walls always need more." },
   daily_steel: { name: "Daily: Steel", desc: "Bars, straight ones, by tonight." },
   daily_fights: { name: "Daily: Patrol", desc: "Win a few fights out there. I do not care which." },

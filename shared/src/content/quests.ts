@@ -64,6 +64,13 @@ export const QUESTS = registry<QuestDef>()({
     goals: [{ kind: "defeat", id: "raider", count: 2 }],
     reward: { credits: 60, items: [{ itemId: "plated_vest", qty: 1 }] },
   },
+  lights_out: {
+    npcId: "quartermaster",
+    after: ["arm_the_gate", "safe_road"],
+    daily: false,
+    goals: [{ kind: "defeat", id: "substation_warden", count: 1 }],
+    reward: { credits: 200, xp: [{ skill: "attack", amount: 200 }, { skill: "strength", amount: 200 }, { skill: "defence", amount: 200 }, { skill: "health", amount: 200 }] },
+  },
   daily_scrap: {
     npcId: "quartermaster",
     after: [],
