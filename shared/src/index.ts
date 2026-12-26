@@ -34,3 +34,4 @@ export * from "./spawns";
 export * from "./quests";
 export * from "./typing";
 export * from "./places";
+export * from "./gains";
