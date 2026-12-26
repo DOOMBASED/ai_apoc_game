@@ -67,6 +67,9 @@ const actions: Record<ActionId, TextEntry> = {
   craft_pistol: { name: "Fabricate scrap pistol" },
   craft_emitter: { name: "Fabricate shock emitter" },
   craft_vest: { name: "Fabricate plated vest" },
+  strip_circuits: { name: "Strip circuit boards" },
+  drain_cells: { name: "Drain power cells" },
+  craft_rifle: { name: "Fabricate arc rifle" },
 };
 
 const locations: Record<LocationId, TextEntry> = {
