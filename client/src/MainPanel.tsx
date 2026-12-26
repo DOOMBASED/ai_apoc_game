@@ -62,12 +62,12 @@ export default function MainPanel({ me, serverNow, run, notify }: Props) {
                       Needs: {def.inputs.map((input, idx) => {
                         const have = me.inventory.find(i => i.itemId === input.itemId)?.qty ?? 0;
                         return (
-                          <>
+                          <span key={input.itemId}>
                             {idx > 0 && ", "}
-                            <span key={input.itemId} className={have < input.qty ? "error" : undefined}>
+                            <span style={have < input.qty ? { color: "var(--warn)" } : undefined}>
                               {nameOf("items", input.itemId)} {have}/{input.qty}
                             </span>
-                          </>
+                          </span>
                         );
                       })}
                     </div>
