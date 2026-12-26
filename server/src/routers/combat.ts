@@ -9,6 +9,7 @@ import { loadCounts } from "../game/progress";
 import { z } from "zod";
 import { TRPCError } from "@trpc/server";
 import { getItem, healAmount, getLocation, getEnemy, isCleared } from "../../../shared/src/index";
+import type { ItemStack } from "../../../shared/src/index";
 import { takeItem } from "../game/grants";
 import { currentHp, saveHp } from "../game/hp";
 import { takeSpawn } from "../game/spawns";
@@ -66,9 +67,17 @@ export const combatProcedures = {
       const result = nextFight(fight.input, { type: "attack" }, newRolls());
       await saveFight(tx, playerId, { playerHp: result.playerHp, enemyHp: result.enemyHp });
       let achievements: string[] = [];
-      if (result.outcome === "won") achievements = await settleWin(tx, playerId, fight.enemyId);
-      else if (result.outcome === "lost") await settleLoss(tx, playerId);
-      return { ...result, achievements };
+      let loot: ItemStack[] = [];
+      let xp: Record<string, number> = {};
+      if (result.outcome === "won") {
+        const win = await settleWin(tx, playerId, fight.enemyId);
+        achievements = win.achievements;
+        loot = win.loot;
+        xp = win.xp;
+      } else if (result.outcome === "lost") {
+        await settleLoss(tx, playerId);
+      }
+      return { ...result, achievements, loot, xp };
     });
   }),
 
