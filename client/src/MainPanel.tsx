@@ -84,7 +84,7 @@ export default function MainPanel({ me, serverNow, run, notify }: Props) {
           {!travelling && (
             <HuntPanel me={me} serverNow={serverNow} run={run} notify={notify} />
           )}
-          {npcsAt(me.locationId).length > 0 && (
+          {!travelling && npcsAt(me.locationId).length > 0 && (
             <>
               <h3>People</h3>
               {npcsAt(me.locationId).map((npcId) => (
