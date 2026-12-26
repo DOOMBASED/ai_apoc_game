@@ -1,4 +1,4 @@
-import { nameOf, getEnemy, getItem, START_LOCATION } from "../../shared/src/index";
+import { nameOf, getEnemy, getItem, fightLines, gainText } from "../../shared/src/index";
 import { api } from "./trpc";
 import { achievementLines } from "./report";
 import type { Me, Notify, Run } from "./types";
@@ -11,11 +11,6 @@ interface Props {
   notify: Notify;
 }
 
-function notifyOutcome(outcome: string, notify: Notify) {
-  if (outcome === "won") notify("You win.");
-  else if (outcome === "lost") notify("You were defeated and wake up at " + nameOf("locations", START_LOCATION));
-  else if (outcome === "fled") notify("You get away.");
-}
 
 export default function FightPanel({ me, fight, run, notify }: Props) {
   const enemyMaxHp = getEnemy(fight.enemyId)?.hp ?? fight.enemyHp;
@@ -24,16 +19,18 @@ export default function FightPanel({ me, fight, run, notify }: Props) {
   const handleAttack = async () =>
     run(async () => {
       const result = await api.attack.mutate();
-      if (result.crit) notify("Critical hit!");
-      notifyOutcome(result.outcome, notify);
-      notify(...achievementLines(result.achievements));
+      notify(...fightLines(fight.enemyId, { type: "attack" }, result, me.maxHp, Math.random));
+      if (result.outcome === "won") {
+        const gains = gainText(result.loot, result.xp);
+        if (gains) notify("You gain " + gains + ".");
+        notify(...achievementLines(result.achievements));
+      }
     });
 
   const handleFlee = async () =>
     run(async () => {
       const result = await api.flee.mutate();
-      if (result.outcome === "ongoing") notify("You fail to get away and the enemy hits you.");
-      notifyOutcome(result.outcome, notify);
+      notify(...fightLines(fight.enemyId, { type: "flee" }, result, me.maxHp, Math.random));
     });
 
   const eatItems = me.inventory.filter((item) => getItem(item.itemId)?.heal !== undefined);
@@ -52,7 +49,7 @@ export default function FightPanel({ me, fight, run, notify }: Props) {
           key={item.itemId}
           onClick={() => void run(async () => {
             const result = await api.eat.mutate({ itemId: item.itemId });
-            notifyOutcome(result.outcome, notify);
+            notify(...fightLines(fight.enemyId, { type: "eat", itemId: item.itemId }, result, me.maxHp, Math.random));
           })}
         >
           Eat {nameOf("items", item.itemId)}
