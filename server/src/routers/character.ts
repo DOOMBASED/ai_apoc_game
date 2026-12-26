@@ -3,7 +3,7 @@ import { TRPCError } from "@trpc/server";
 import { and, eq, gt } from "drizzle-orm";
 import { z } from "zod";
 import type { QuestRow } from "../../../shared/src/index";
-import { START_LOCATION, STARTER_ITEMS, levelForXp, maxHp, validatePointBuy, dayKey, liveQuests, LOCATIONS, isUnlocked, isCleared } from "../../../shared/src/index";
+import { START_LOCATION, STARTER_ITEMS, levelForXp, maxHp, validatePointBuy, dayKey, liveQuests, LOCATIONS, isUnlocked, isCleared, isDiscovered } from "../../../shared/src/index";
 import { db } from "../db/client";
 import { activeActions, equipment, fights, inventory, players, skills, spawns, stashes } from "../db/schema";
 import { addItem } from "../game/grants";
@@ -60,6 +60,7 @@ export const characterProcedures = {
     ]);
     const unlocked = Object.keys(LOCATIONS).filter((id) => isUnlocked(id, questRows));
     const cleared = Object.keys(LOCATIONS).filter((id) => isCleared(id, counts));
+    const discovered = Object.keys(LOCATIONS).filter((id) => isDiscovered(id, counts));
     return {
       name: player.name,
       serverNow: now,
@@ -91,6 +92,7 @@ export const characterProcedures = {
       spawns: spawnRows.map((s) => ({ locationId: s.locationId, enemyId: s.enemyId, left: s.remaining, updatedAt: s.updatedAt })),
       unlocked,
       cleared,
+      discovered,
     };
   }),
 };

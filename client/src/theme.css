@@ -39,8 +39,12 @@ html[data-motion="reduced"] body::after { display: none; }
 html[data-motion="reduced"] body { text-shadow: none; }
 html[data-motion="reduced"] .bar-fill { transition: none; }
 
-.map-panel { position: relative; }
+.map-panel { position: relative; isolation: isolate; background: var(--bg); }
+.map-panel img { z-index: -1; }
+.map-panel::before { content: ""; position: absolute; inset: 0; background: var(--fg); mix-blend-mode: multiply; pointer-events: none; }
 .map-marker { font: inherit; background: var(--panel); border: 0; color: var(--fg); text-transform: uppercase; cursor: pointer; font-size: 0.8em; padding: 2px 4px; white-space: nowrap; }
 .map-marker:disabled { color: var(--dim); cursor: not-allowed; }
 .map-marker:hover:not(:disabled) { background: var(--fg); color: var(--bg); }
 .map-marker:focus-visible { outline: 1px dashed var(--fg); }
+.map-icon { position: absolute; transform: translate(-50%, -50%); background-color: var(--fg); background-size: 100% 100%; background-blend-mode: multiply; mask-size: 100% 100%; mask-repeat: no-repeat; pointer-events: none; }
+.map-unknown { position: absolute; transform: translate(-50%, -70%); color: var(--dim); font-size: 1.6em; pointer-events: none; }

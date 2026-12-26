@@ -10,6 +10,7 @@ export default function MapPanel({ me, serverNow, run, notify }: { me: Me; serve
   const linkedIds = new Set(from?.links.map((l) => l.to) ?? []);
   const busy = me.active !== null;
   const isUnlocked = (id: string) => me.unlocked.includes(id) || id === me.locationId;
+  const isDiscovered = (id: string) => id === me.locationId || me.discovered.includes(id);
 
   const travel = (toLocationId: string) => async () => {
     const result = await api.travel.mutate({ toLocationId });
@@ -49,6 +50,22 @@ export default function MapPanel({ me, serverNow, run, notify }: { me: Me; serve
         aria-hidden="true"
         style={{ position: "absolute", left, top, width: 14, height: 14, borderRadius: "50%", background: "var(--warn)", transform: "translate(-50%, -50%)" }}
       />
+      {Object.entries(LOCATIONS).filter(([id]) => isUnlocked(id)).map(([id, loc]) => {
+        const left = `${((loc.x + 0.5) / MAP_ROWS[0].length) * 100}%`;
+        const top = `${((loc.y + 0.5) / MAP_ROWS.length) * 100}%`;
+        const colW = `${(MAP_ROWS[0].length === 1 ? 100 : 100 / MAP_ROWS[0].length * 2)}%`;
+        const rowH = `${(MAP_ROWS.length === 1 ? 100 : 100 / MAP_ROWS.length * 2)}%`;
+        return isDiscovered(id) ? (
+          <div
+            key={`icon-${id}`}
+            aria-hidden="true"
+            className="map-icon"
+            style={{ position: "absolute", left, top, width: colW, height: rowH, backgroundImage: `url(/assets/locations/${id}.webp)`, maskImage: `url(/assets/locations/${id}.webp)` }}
+          />
+        ) : (
+          <div key={`unknown-${id}`} aria-hidden="true" className="map-unknown" style={{ position: "absolute", left, top }}>?</div>
+        );
+      })}
       {Object.entries(LOCATIONS).filter(([id]) => isUnlocked(id)).map(([id, loc]) => {
         const linked = linkedIds.has(id);
         const isPlayer = id === me.locationId;

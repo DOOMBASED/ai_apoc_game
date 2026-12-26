@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { isUnlocked, isCleared } from "./places";
+import { isUnlocked, isCleared, isDiscovered } from "./places";
 import type { QuestRow } from "./types";
 
 describe("isUnlocked", () => {
@@ -37,5 +37,31 @@ describe("isCleared", () => {
 
   it("substation_nine is cleared with defeat:substation_warden", () => {
     expect(isCleared("substation_nine", { "defeat:substation_warden": 1 })).toBe(true);
+  });
+});
+
+describe("isDiscovered", () => {
+  it("haven_station is discovered with no counts", () => {
+    expect(isDiscovered("haven_station", {})).toBe(true);
+  });
+
+  it("dead_coast is not discovered with empty counts", () => {
+    expect(isDiscovered("dead_coast", {})).toBe(false);
+  });
+
+  it("dead_coast is not discovered with reach count for another place", () => {
+    expect(isDiscovered("dead_coast", { reach: 5 })).toBe(false);
+  });
+
+  it("dead_coast is not discovered with reach:rustfield_ruins", () => {
+    expect(isDiscovered("dead_coast", { "reach:rustfield_ruins": 1 })).toBe(false);
+  });
+
+  it("dead_coast is discovered with reach:dead_coast", () => {
+    expect(isDiscovered("dead_coast", { "reach:dead_coast": 1 })).toBe(true);
+  });
+
+  it("unknown id nowhere is not discovered even with reach:nowhere", () => {
+    expect(isDiscovered("nowhere", { "reach:nowhere": 1 })).toBe(false);
   });
 });
