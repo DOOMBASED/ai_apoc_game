@@ -14,6 +14,9 @@ export const ITEMS = registry<ItemDef>()({
   scrap_pistol: { type: "weapon", value: 60, attack: 4 },
   plated_vest: { type: "armor", value: 50, defence: 3 },
   shock_emitter: { type: "gadget", value: 45, attack: 2 },
+  circuit_board: { type: "resource", value: 3 },
+  power_cell: { type: "resource", value: 4 },
+  arc_rifle: { type: "weapon", value: 150, attack: 7 },
 });
 
 export type ItemId = keyof typeof ITEMS;

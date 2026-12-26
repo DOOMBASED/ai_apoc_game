@@ -52,6 +52,9 @@ const items: Record<ItemId, TextEntry> = {
   scrap_pistol: { name: "Scrap Pistol" },
   plated_vest: { name: "Plated Vest" },
   shock_emitter: { name: "Shock Emitter" },
+  circuit_board: { name: "Circuit Board" },
+  power_cell: { name: "Power Cell" },
+  arc_rifle: { name: "Arc Rifle" },
 };
 
 const actions: Record<ActionId, TextEntry> = {
