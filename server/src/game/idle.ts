@@ -89,7 +89,9 @@ async function settleTravel(tx: Tx, active: ActiveRow, now: number, report: Idle
     }
   } else if (result.done === "fight") {
     report.event = "fight";
+    report.encounterId = active.trip!.legs[active.trip!.leg].encounterId;
   } else {
     report.event = "encounter";
+    report.encounterId = active.trip!.legs[active.trip!.leg].encounterId;
   }
 }
