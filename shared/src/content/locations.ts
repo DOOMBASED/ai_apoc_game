@@ -38,6 +38,11 @@ export const LOCATIONS = registry<LocationDef>()({
     y: 4,
     links: [{ to: "haven_station", xp: 9 }],
     unlockQuest: "safe_road",
+    bossId: "substation_warden",
+    spawns: [
+      { enemyId: "substation_warden", max: 1, respawnMs: 600000 },
+      { enemyId: "sentry_drone", max: 3, respawnMs: 180000 },
+    ],
   },
 });
 

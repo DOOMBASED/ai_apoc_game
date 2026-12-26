@@ -80,6 +80,8 @@ const enemies: Record<EnemyId, TextEntry> = {
   scrap_crawler: { name: "Scrap Crawler" },
   rogue_drone: { name: "Rogue Drone" },
   raider: { name: "Wasteland Raider" },
+  sentry_drone: { name: "Sentry Drone" },
+  substation_warden: { name: "Substation Warden" },
 };
 
 const npcs: Record<NpcId, TextEntry> = {
