@@ -135,4 +135,102 @@ describe("nextFight", () => {
     expect(result.outcome).toBe("lost");
     expect(result.playerHp).toBe(0);
   });
+
+  it("attack: normal hit reports dealt, taken, healed", () => {
+    const result = nextFight(fight, { type: "attack" }, rolls);
+    expect(result.dealt).toBe(5);
+    expect(result.taken).toBe(3);
+    expect(result.healed).toBe(0);
+  });
+
+  it("attack: critical hit reports dealt, taken, healed", () => {
+    const result = nextFight(
+      fight,
+      { type: "attack" },
+      { ...rolls, crit: 0.1 },
+    );
+    expect(result.dealt).toBe(10);
+    expect(result.taken).toBe(3);
+    expect(result.healed).toBe(0);
+  });
+
+  it("attack: enemyHp 3, dealt 3, taken 0, outcome won", () => {
+    const result = nextFight(
+      { ...fight, enemyHp: 3 },
+      { type: "attack" },
+      rolls,
+    );
+    expect(result.dealt).toBe(3);
+    expect(result.taken).toBe(0);
+    expect(result.healed).toBe(0);
+    expect(result.outcome).toBe("won");
+  });
+
+  it("attack: playerHp 3, taken 3, outcome lost", () => {
+    const result = nextFight(
+      { ...fight, playerHp: 3 },
+      { type: "attack" },
+      rolls,
+    );
+    expect(result.dealt).toBe(5);
+    expect(result.taken).toBe(3);
+    expect(result.healed).toBe(0);
+    expect(result.outcome).toBe("lost");
+  });
+
+  it("attack: playerHp 2, taken 2, outcome lost", () => {
+    const result = nextFight(
+      { ...fight, playerHp: 2 },
+      { type: "attack" },
+      rolls,
+    );
+    expect(result.dealt).toBe(5);
+    expect(result.taken).toBe(2);
+    expect(result.healed).toBe(0);
+    expect(result.outcome).toBe("lost");
+  });
+
+  it("eat: playerHp 10, heal 5, healed 5, taken 3, dealt 0", () => {
+    const result = nextFight(
+      { ...fight, playerHp: 10 },
+      { type: "eat", heal: 5 },
+      rolls,
+    );
+    expect(result.dealt).toBe(0);
+    expect(result.taken).toBe(3);
+    expect(result.healed).toBe(5);
+  });
+
+  it("eat: playerHp 18, heal 10, healed 2, taken 3, dealt 0", () => {
+    const result = nextFight(
+      { ...fight, playerHp: 18 },
+      { type: "eat", heal: 10 },
+      rolls,
+    );
+    expect(result.dealt).toBe(0);
+    expect(result.taken).toBe(3);
+    expect(result.healed).toBe(2);
+  });
+
+  it("flee: successful, all zero", () => {
+    const result = nextFight(
+      fight,
+      { type: "flee" },
+      { ...rolls, flee: 0.3 },
+    );
+    expect(result.dealt).toBe(0);
+    expect(result.taken).toBe(0);
+    expect(result.healed).toBe(0);
+  });
+
+  it("flee: failed, taken 3, dealt 0, healed 0", () => {
+    const result = nextFight(
+      fight,
+      { type: "flee" },
+      { ...rolls, flee: 0.6 },
+    );
+    expect(result.dealt).toBe(0);
+    expect(result.taken).toBe(3);
+    expect(result.healed).toBe(0);
+  });
 });
