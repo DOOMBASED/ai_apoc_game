@@ -94,16 +94,18 @@ export function planTyping(text: string, pace: TypingPace, random: () => number)
 
       // Type Math.floor(random() * 3) correct chars ahead
       const numExtra = Math.floor(random() * 3);
+      let extraTyped = 0;
       for (let j = 0; j < numExtra; j++) {
         const targetIdx = i + 1 + j;
         if (targetIdx >= text.length) break;
+        extraTyped++;
         const wait2 = charWaitMs();
         const key2 = text[targetIdx] !== " " && shouldKey();
         addStep(text.slice(0, i) + wrongChar + text.slice(i + 1, targetIdx + 1), wait2, key2);
       }
 
       // Backspace until wrong letter is gone (wrongChar + all extra chars)
-      const totalBackspaces = numExtra + 1;
+      const totalBackspaces = extraTyped + 1;
       for (let b = 0; b < totalBackspaces; b++) {
         const wait3 = b === 0 ? pace.pauseMs : BACKSPACE_MS;
         // Rebuild shown by removing from the end

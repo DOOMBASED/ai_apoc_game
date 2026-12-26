@@ -75,6 +75,11 @@ describe("planTyping", () => {
         for (const step of steps) {
           expect(step.shown.length).toBeLessThanOrEqual(text.length);
         }
+        for (let i = 1; i < steps.length; i++) {
+          if (steps[i].shown.length < steps[i - 1].shown.length) {
+            expect(text.startsWith(steps[i - 1].shown)).toBe(false);
+          }
+        }
       }
     }
   );

@@ -33,13 +33,20 @@ export default function QuestLog({ me, run, notify }: Props) {
               const npc = getNpc(quest.npcId);
               const npcName = nameOf("npcs", quest.npcId);
               const placeName = npc ? nameOf("locations", npc.locationId) : "";
+              const inventory: Record<string, number> = {};
+              for (const item of me.inventory) {
+                inventory[item.itemId] = (inventory[item.itemId] ?? 0) + item.qty;
+              }
               return (
                 <li key={q.questId}>
-                  <strong>{nameOf("quests", q.questId)}</strong> — {npcName} at {placeName}
+                  <strong>{nameOf("quests", q.questId)}</strong> — <span className="level">{npcName} at {placeName}</span>
                   <ul>
-                    {quest.goals.map((goal, i) => (
-                      <li key={i}>{goalText(goal)}: {q.progress[i] ?? 0} of {goal.count}</li>
-                    ))}
+                    {quest.goals.map((goal, i) => {
+                      const n = goal.kind === "bring"
+                        ? Math.min(inventory[goal.id ?? ""] ?? 0, goal.count)
+                        : q.progress[i] ?? 0;
+                      return <li key={i}>{goalText(goal)}: {n} of {goal.count}</li>;
+                    })}
                   </ul>
                   {!me.fight ? (
                     <button
