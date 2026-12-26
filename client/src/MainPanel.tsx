@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { ACTIONS, gatherDurationMs, getLocation, getSkill, nameOf, npcsAt, ratesPerHour } from "../../shared/src/index";
+import { ACTIONS, gatherDurationMs, getLocation, getSkill, nameOf, npcsAt, ratesPerHour, descOf } from "../../shared/src/index";
 import type { ActionDef } from "../../shared/src/index";
 import ActivePanel from "./ActivePanel";
 import HuntPanel from "./HuntPanel";
@@ -28,10 +28,10 @@ export default function MainPanel({ me, serverNow, run, notify }: Props) {
   const actionsHere = Object.entries(ACTIONS).filter(([, a]) => a.locationId === me.locationId);
   const cleared = me.cleared.includes(me.locationId);
   const bossId = getLocation(me.locationId)?.bossId;
-  const start = (actionId: string) => async () => notify(...reportLines((await api.startAction.mutate({ actionId })).report));
+  const start = (actionId: string) => async () => notify(...reportLines((await api.startAction.mutate({ actionId })).report), descOf("actions", actionId));
   const rest = async () => {
     const result = await api.rest.mutate();
-    notify(...reportLines(result.report));
+    notify(...reportLines(result.report), "You find a quiet corner and lie down.");
   };
 
   const travelling = me.active?.actionId === "travel";

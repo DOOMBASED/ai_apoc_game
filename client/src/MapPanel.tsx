@@ -14,7 +14,7 @@ export default function MapPanel({ me, serverNow, run, notify }: { me: Me; serve
 
   const travel = (toLocationId: string) => async () => {
     const result = await api.travel.mutate({ toLocationId });
-    notify(...reportLines(result.report));
+    notify(...reportLines(result.report), "You set out for " + nameOf("locations", toLocationId) + ".");
   };
 
   if (!from) return null;

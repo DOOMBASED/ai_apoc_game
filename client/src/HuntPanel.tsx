@@ -20,7 +20,7 @@ export default function HuntPanel({ me, serverNow, run, notify }: Props) {
 
   const fight = (enemyId: string) => async () => {
     const result = await api.startFight.mutate({ enemyId });
-    notify(...reportLines(result.report));
+    notify(...reportLines(result.report), "You close in on the " + nameOf("enemies", enemyId) + ".");
   };
 
   return (
